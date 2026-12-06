@@ -1,9 +1,8 @@
-
-
-import { Loader2, Lock, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { Loader2, Lock, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   CATEGORIES,
+  OWNER_NAME_MAX,
   PLATFORMS,
   SOCIAL_URL_MAX,
   TEASER_MAX,
@@ -14,14 +13,14 @@ import {
   type Category,
   type Platform,
   type Tier,
-} from '@/lib/capsules'
-import { cn } from '@/lib/utils'
-import { useServerFn } from '@tanstack/react-start'
-import { sealCapsule } from '@/lib/capsules.functions'
-import { PlatformIcon } from './social-icons'
+} from "@/lib/capsules";
+import { cn } from "@/lib/utils";
+import { useServerFn } from "@tanstack/react-start";
+import { sealCapsule } from "@/lib/capsules.functions";
+import { PlatformIcon } from "./social-icons";
 
 const fieldClass =
-  'w-full rounded-xl border border-border bg-background/50 px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+  "w-full rounded-xl border border-border bg-background/50 px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
 
 export function SealModal({
   nextNumber,
@@ -29,35 +28,52 @@ export function SealModal({
   onClose,
   onSealed,
 }: {
-  nextNumber: number
-  initialTier: Tier
-  onClose: () => void
-  onSealed: (capsule: Capsule) => void
+  nextNumber: number;
+  initialTier: Tier;
+  onClose: () => void;
+  onSealed: (capsule: Capsule) => void;
 }) {
-  const ids = useId()
-  const [tier, setTier] = useState<Tier>(initialTier)
-  const [category, setCategory] = useState<Category>('secret')
-  const [socials, setSocials] = useState<Record<Platform, string>>({ tiktok: '', instagram: '' })
-  const [teaser, setTeaser] = useState('')
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
-  const seal = useServerFn(sealCapsule)
-  const firstField = useRef<HTMLButtonElement>(null)
+  const ids = useId();
+  const [ownerName, setOwnerName] = useState("");
+  const [tier, setTier] = useState<Tier>(initialTier);
+  const [category, setCategory] = useState<Category>("secret");
+  const [standardPlatform, setStandardPlatform] = useState<Platform>("instagram");
+  const [socials, setSocials] = useState<Record<Platform, string>>({ tiktok: "", instagram: "" });
+  const [teaser, setTeaser] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const seal = useServerFn(sealCapsule);
+  const firstField = useRef<HTMLInputElement>(null);
 
-  const maxChars = TIERS[tier].maxChars
+  const maxChars = TIERS[tier].maxChars;
+  const vip = tier === "vip";
   const normalized: Record<Platform, string | null> = {
-    tiktok: normalizeSocialUrl('tiktok', socials.tiktok),
-    instagram: normalizeSocialUrl('instagram', socials.instagram),
-  }
-  const invalid = (p: Platform) => socials[p].trim().length > 0 && normalized[p] == null
-  const socialsValid = (normalized.tiktok || normalized.instagram) && !invalid('tiktok') && !invalid('instagram')
-  const tooLong = message.length > maxChars
-  const vip = tier === 'vip'
-  const canSubmit = socialsValid && teaser.trim().length > 0 && message.trim().length > 0 && !tooLong && !submitting
+    tiktok:
+      vip || standardPlatform === "tiktok" ? normalizeSocialUrl("tiktok", socials.tiktok) : null,
+    instagram:
+      vip || standardPlatform === "instagram"
+        ? normalizeSocialUrl("instagram", socials.instagram)
+        : null,
+  };
+  const invalid = (p: Platform) => socials[p].trim().length > 0 && normalized[p] == null;
+  const socialsValid = vip
+    ? Boolean(
+        normalized.tiktok && normalized.instagram && !invalid("tiktok") && !invalid("instagram"),
+      )
+    : Boolean(normalized[standardPlatform] && !invalid(standardPlatform));
+  const tooLong = message.length > maxChars;
+  const canSubmit =
+    ownerName.trim().length > 0 &&
+    socialsValid &&
+    teaser.trim().length > 0 &&
+    message.trim().length > 0 &&
+    !tooLong &&
+    !submitting;
 
   useEffect(() => {
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previous = {
       bodyOverflow: document.body.style.overflow,
       bodyPointerEvents: document.body.style.pointerEvents,
@@ -65,52 +81,86 @@ export function SealModal({
       rootPointerEvents: document.documentElement.style.pointerEvents,
       scrollX: window.scrollX,
       scrollY: window.scrollY,
-    }
+    };
 
-    document.body.style.overflow = 'hidden'
-    document.body.style.pointerEvents = 'auto'
-    document.documentElement.style.overflow = 'hidden'
-    document.documentElement.style.pointerEvents = 'auto'
-    firstField.current?.focus()
+    document.body.style.overflow = "hidden";
+    document.body.style.pointerEvents = "auto";
+    document.documentElement.style.overflow = "hidden";
+    document.documentElement.style.pointerEvents = "auto";
+    firstField.current?.focus();
 
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
 
     return () => {
-      window.removeEventListener('keydown', onKey)
-      if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-      document.body.style.overflow = previous.bodyOverflow
-      document.body.style.pointerEvents = previous.bodyPointerEvents
-      document.documentElement.style.overflow = previous.rootOverflow
-      document.documentElement.style.pointerEvents = previous.rootPointerEvents
-      window.scrollTo(previous.scrollX, previous.scrollY)
-      if (previouslyFocused?.isConnected) previouslyFocused.focus({ preventScroll: true })
-    }
-  }, [onClose])
+      window.removeEventListener("keydown", onKey);
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      document.body.style.overflow = previous.bodyOverflow;
+      document.body.style.pointerEvents = previous.bodyPointerEvents;
+      document.documentElement.style.overflow = previous.rootOverflow;
+      document.documentElement.style.pointerEvents = previous.rootPointerEvents;
+      window.scrollTo(previous.scrollX, previous.scrollY);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus({ preventScroll: true });
+    };
+  }, [onClose]);
 
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!canSubmit) return
-    setSubmitting(true)
-    setError(null)
+    e.preventDefault();
+    if (!canSubmit) return;
+    setSubmitting(true);
+    setError(null);
     try {
       const data = await seal({
         data: {
+          ownerName: ownerName.trim(),
           tier,
           category,
-          tiktokUrl: normalized.tiktok ?? '',
-          instagramUrl: normalized.instagram ?? '',
+          tiktokUrl: normalized.tiktok ?? "",
+          instagramUrl: normalized.instagram ?? "",
           teaser,
           message,
         },
-      })
-      if (data.error !== undefined) throw new Error(data.error)
-      onSealed(data.capsule)
+      });
+      if (data.error !== undefined) throw new Error(data.error);
+      onSealed(data.capsule);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not seal your secret')
-      setSubmitting(false)
+      setError(err instanceof Error ? err.message : "Could not seal your secret");
+      setSubmitting(false);
     }
-  }
+  };
+
+  const socialInput = (p: Platform) => (
+    <div key={p} className="flex flex-col gap-1">
+      <label htmlFor={`${ids}-${p}`} className="sr-only">
+        {`${PLATFORMS[p].label} profile link`}
+      </label>
+      <div className="relative">
+        <PlatformIcon
+          platform={p}
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-foreground"
+        />
+        <input
+          id={`${ids}-${p}`}
+          type="url"
+          inputMode="url"
+          value={socials[p]}
+          onChange={(e) => setSocials((prev) => ({ ...prev, [p]: e.target.value }))}
+          placeholder={PLATFORMS[p].example}
+          autoComplete="off"
+          maxLength={SOCIAL_URL_MAX}
+          required
+          aria-invalid={invalid(p)}
+          aria-describedby={invalid(p) ? `${ids}-${p}-error` : undefined}
+          className={cn(fieldClass, "h-11 pl-10", invalid(p) && "border-destructive/60")}
+        />
+      </div>
+      {invalid(p) && (
+        <p id={`${ids}-${p}-error`} className="text-xs text-destructive">
+          {`Use a ${PLATFORMS[p].label} link, like ${PLATFORMS[p].example}`}
+        </p>
+      )}
+    </div>
+  );
 
   return (
     <div className="absolute inset-0 z-40 flex items-end justify-center bg-background/60 backdrop-blur-sm sm:items-center sm:p-6">
@@ -141,51 +191,90 @@ export function SealModal({
         </div>
 
         <form onSubmit={submit} className="flex flex-col gap-5 overflow-y-auto px-5 py-5">
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor={`${ids}-owner`}
+              className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+            >
+              Capsule owner name
+            </label>
+            <input
+              ref={firstField}
+              id={`${ids}-owner`}
+              value={ownerName}
+              onChange={(e) => setOwnerName(e.target.value.slice(0, OWNER_NAME_MAX))}
+              placeholder="Faheem"
+              autoComplete="name"
+              maxLength={OWNER_NAME_MAX}
+              required
+              className={cn(fieldClass, "h-11")}
+            />
+            <p className="-mt-1 text-xs leading-relaxed text-muted-foreground">
+              This name will be shown as owner of this capsule
+            </p>
+          </div>
+
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Capsule tier</legend>
+            <legend className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              Capsule tier
+            </legend>
             <div role="radiogroup" className="grid grid-cols-2 gap-2">
-              {(['standard', 'vip'] as Tier[]).map((t, i) => {
-                const active = tier === t
-                const isVip = t === 'vip'
+              {(["standard", "vip"] as Tier[]).map((t) => {
+                const active = tier === t;
+                const isVip = t === "vip";
                 return (
                   <button
                     key={t}
-                    ref={i === 0 ? firstField : undefined}
                     type="button"
                     role="radio"
                     aria-checked={active}
                     onClick={() => setTier(t)}
                     className={cn(
-                      'flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition',
-                      active && !isVip && 'border-primary bg-primary/15 shadow-[0_0_24px_-6px_var(--primary)]',
-                      active && isVip && 'border-gold bg-gold/15 shadow-[0_0_24px_-6px_var(--gold)]',
-                      !active && 'border-border bg-background/30 hover:border-foreground/30',
+                      "flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition",
+                      active &&
+                        !isVip &&
+                        "border-primary bg-primary/15 shadow-[0_0_24px_-6px_var(--primary)]",
+                      active &&
+                        isVip &&
+                        "border-gold bg-gold/15 shadow-[0_0_24px_-6px_var(--gold)]",
+                      !active && "border-border bg-background/30 hover:border-foreground/30",
                     )}
                   >
-                    <span className={cn('flex items-center gap-2 text-sm font-bold', isVip ? 'text-gold' : 'text-primary')}>
-                      <span className={cn('size-2.5 rounded-full', isVip ? 'bg-gold' : 'bg-primary')} aria-hidden="true" />
+                    <span
+                      className={cn(
+                        "flex items-center gap-2 text-sm font-bold",
+                        isVip ? "text-gold" : "text-primary",
+                      )}
+                    >
+                      <span
+                        className={cn("size-2.5 rounded-full", isVip ? "bg-gold" : "bg-primary")}
+                        aria-hidden="true"
+                      />
                       {`${TIERS[t].label} ($${TIERS[t].price})`}
                     </span>
                     <span className="text-xs leading-relaxed text-muted-foreground">
                       {isVip
-                        ? `${TIERS[t].maxChars.toLocaleString('en-US')} chars · Gold capsule · Core orbit`
+                        ? `${TIERS[t].maxChars.toLocaleString("en-US")} chars · Gold capsule · Core orbit`
                         : `${TIERS[t].maxChars} chars (~${TIERS[t].words} words) · Cyan capsule`}
                     </span>
                   </button>
-                )
+                );
               })}
             </div>
           </fieldset>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor={`${ids}-category`} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <label
+              htmlFor={`${ids}-category`}
+              className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+            >
               Category
             </label>
             <select
               id={`${ids}-category`}
               value={category}
               onChange={(e) => setCategory(e.target.value as Category)}
-              className={cn(fieldClass, 'h-11')}
+              className={cn(fieldClass, "h-11")}
             >
               {(Object.keys(CATEGORIES) as Category[]).map((c) => (
                 <option key={c} value={c} className="bg-background">
@@ -195,47 +284,51 @@ export function SealModal({
             </select>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Social profile links</span>
-            <p className="-mt-1 text-xs leading-relaxed text-muted-foreground">
-              Paste your full profile link so people can still find you if you change your username. Add at least one.
-            </p>
-            {(['tiktok', 'instagram'] as Platform[]).map((p) => (
-              <div key={p} className="flex flex-col gap-1">
-                <label htmlFor={`${ids}-${p}`} className="sr-only">
-                  {`${PLATFORMS[p].label} profile link`}
-                </label>
-                <div className="relative">
-                  <PlatformIcon
-                    platform={p}
-                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-foreground"
-                  />
-                  <input
-                    id={`${ids}-${p}`}
-                    type="url"
-                    inputMode="url"
-                    value={socials[p]}
-                    onChange={(e) => setSocials((prev) => ({ ...prev, [p]: e.target.value }))}
-                    placeholder={PLATFORMS[p].example}
-                    autoComplete="off"
-                    maxLength={SOCIAL_URL_MAX}
-                    aria-invalid={invalid(p)}
-                    aria-describedby={invalid(p) ? `${ids}-${p}-error` : undefined}
-                    className={cn(fieldClass, 'h-11 pl-10', invalid(p) && 'border-destructive/60')}
-                  />
-                </div>
-                {invalid(p) && (
-                  <p id={`${ids}-${p}-error`} className="text-xs text-destructive">
-                    {`Use a ${PLATFORMS[p].label} link, like ${PLATFORMS[p].example}`}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
+          {vip ? (
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                Social profile links
+              </span>
+              <p className="-mt-1 text-xs leading-relaxed text-muted-foreground">
+                Paste your full profile link so people can still find you if you change your
+                username. Add at least one.
+              </p>
+              {(["tiktok", "instagram"] as Platform[]).map(socialInput)}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <label
+                htmlFor={`${ids}-platform`}
+                className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+              >
+                Choose: Instagram OR TikTok
+              </label>
+              <select
+                id={`${ids}-platform`}
+                value={standardPlatform}
+                onChange={(e) => setStandardPlatform(e.target.value as Platform)}
+                className={cn(fieldClass, "h-11")}
+              >
+                <option value="instagram" className="bg-background">
+                  Instagram
+                </option>
+                <option value="tiktok" className="bg-background">
+                  TikTok
+                </option>
+              </select>
+              <p className="-mt-1 text-xs leading-relaxed text-muted-foreground">
+                Add only 1 profile link for Standard Cyan.
+              </p>
+              {socialInput(standardPlatform)}
+            </div>
+          )}
 
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <label htmlFor={`${ids}-teaser`} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <label
+                htmlFor={`${ids}-teaser`}
+                className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+              >
                 Public teaser title
               </label>
               <span className="font-mono text-[11px] text-muted-foreground tabular-nums">{`${teaser.length}/${TEASER_MAX}`}</span>
@@ -246,7 +339,8 @@ export function SealModal({
               onChange={(e) => setTeaser(e.target.value.slice(0, TEASER_MAX))}
               placeholder="Visible in space right now"
               maxLength={TEASER_MAX}
-              className={cn(fieldClass, 'h-11')}
+              required
+              className={cn(fieldClass, "h-11")}
             />
           </div>
 
@@ -257,14 +351,20 @@ export function SealModal({
 
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <label htmlFor={`${ids}-message`} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <label
+                htmlFor={`${ids}-message`}
+                className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+              >
                 Secret message
               </label>
               <span
-                className={cn('font-mono text-[11px] tabular-nums', tooLong ? 'font-bold text-destructive' : 'text-muted-foreground')}
+                className={cn(
+                  "font-mono text-[11px] tabular-nums",
+                  tooLong ? "font-bold text-destructive" : "text-muted-foreground",
+                )}
                 aria-live="polite"
               >
-                {`${message.length.toLocaleString('en-US')}/${maxChars.toLocaleString('en-US')}`}
+                {`${message.length.toLocaleString("en-US")}/${maxChars.toLocaleString("en-US")}`}
               </span>
             </div>
             <textarea
@@ -273,8 +373,9 @@ export function SealModal({
               onChange={(e) => setMessage(e.target.value.slice(0, TIERS.vip.maxChars))}
               rows={vip ? 7 : 4}
               placeholder="Encrypted until the whole vault opens."
+              required
               aria-invalid={tooLong}
-              className={cn(fieldClass, 'resize-none py-3 leading-relaxed')}
+              className={cn(fieldClass, "resize-none py-3 leading-relaxed")}
             />
             {tooLong && (
               <p className="text-xs text-destructive">{`Standard capsules hold ${maxChars} characters. Shorten it or upgrade to VIP Gold.`}</p>
@@ -282,7 +383,10 @@ export function SealModal({
           </div>
 
           {error && (
-            <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <p
+              role="alert"
+              className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
               {error}
             </p>
           )}
@@ -291,14 +395,16 @@ export function SealModal({
             type="submit"
             disabled={!canSubmit}
             className={cn(
-              'flex h-12 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-bold tracking-wide transition disabled:cursor-not-allowed disabled:opacity-40',
+              "flex h-12 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-bold tracking-wide transition disabled:cursor-not-allowed disabled:opacity-40",
               vip
-                ? 'bg-gold text-gold-foreground shadow-[0_0_30px_-4px_var(--gold)]'
-                : 'bg-primary text-primary-foreground shadow-[0_0_30px_-4px_var(--primary)]',
+                ? "bg-gold text-gold-foreground shadow-[0_0_30px_-4px_var(--gold)]"
+                : "bg-primary text-primary-foreground shadow-[0_0_30px_-4px_var(--primary)]",
             )}
           >
             {submitting && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-            {submitting ? 'Launching…' : `Seal & Launch ${TIERS[tier].label} — $${TIERS[tier].price}`}
+            {submitting
+              ? "Launching…"
+              : `Seal & Launch ${TIERS[tier].label} — $${TIERS[tier].price}`}
           </button>
           <p className="-mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
             All capsule purchases are final and non-refundable.
@@ -306,5 +412,5 @@ export function SealModal({
         </form>
       </section>
     </div>
-  )
+  );
 }

@@ -17,6 +17,7 @@ async function admin() {
 
 type Row = {
   id: number;
+  owner_name: string | null;
   tier: string;
   category: string;
   teaser: string;
@@ -28,9 +29,14 @@ type Row = {
 
 const isReaction = (v: string): v is Reaction => (REACTION_KEYS as string[]).includes(v);
 
-function toPublic(row: Row, unlocked: boolean, reactions: ReactionCounts = emptyReactions()): Capsule {
+function toPublic(
+  row: Row,
+  unlocked: boolean,
+  reactions: ReactionCounts = emptyReactions(),
+): Capsule {
   return {
     id: row.id,
+    ownerName: row.owner_name?.trim() || "Unknown",
     tier: row.tier as Tier,
     category: row.category as Category,
     tiktokUrl: row.tiktok_url,
@@ -47,7 +53,10 @@ async function reactionsFor(capsuleId?: number) {
   const byCapsule = new Map<number, ReactionCounts>();
   const rows: { capsule_id: number; reaction: string; count: number }[] = [];
   for (let from = 0; ; from += 1000) {
-    let q = db.from("capsule_reactions").select("capsule_id, reaction, count").range(from, from + 999);
+    let q = db
+      .from("capsule_reactions")
+      .select("capsule_id, reaction, count")
+      .range(from, from + 999);
     if (capsuleId) q = q.eq("capsule_id", capsuleId);
     const { data, error } = await q;
     if (error) throw new Error(error.message);
@@ -67,11 +76,15 @@ export async function listCapsulesServer() {
   const unlocked = isVaultUnlocked();
   const db = await admin();
   const cols = unlocked
-    ? "id, tier, category, teaser, message, created_at, tiktok_url, instagram_url"
-    : "id, tier, category, teaser, created_at, tiktok_url, instagram_url";
+    ? "id, owner_name, tier, category, teaser, message, created_at, tiktok_url, instagram_url"
+    : "id, owner_name, tier, category, teaser, created_at, tiktok_url, instagram_url";
   const rows: Row[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await db.from("capsules").select(cols).order("id").range(from, from + 999);
+    const { data, error } = await db
+      .from("capsules")
+      .select(cols)
+      .order("id")
+      .range(from, from + 999);
     if (error) throw new Error(error.message);
     rows.push(...(data as unknown as Row[]));
     if (data.length < 1000) break;
@@ -88,6 +101,7 @@ export async function listCapsulesServer() {
 }
 
 export async function sealCapsuleServer(values: {
+  ownerName: string;
   tier: Tier;
   category: Category;
   tiktokUrl: string | null;
@@ -102,6 +116,7 @@ export async function sealCapsuleServer(values: {
   const { data, error } = await db
     .from("capsules")
     .insert({
+      owner_name: values.ownerName,
       tier: values.tier,
       category: values.category,
       teaser: values.teaser,
@@ -109,7 +124,7 @@ export async function sealCapsuleServer(values: {
       tiktok_url: values.tiktokUrl,
       instagram_url: values.instagramUrl,
     })
-    .select("id, tier, category, teaser, created_at, tiktok_url, instagram_url")
+    .select("id, owner_name, tier, category, teaser, created_at, tiktok_url, instagram_url")
     .single();
   if (error) {
     console.error(error);

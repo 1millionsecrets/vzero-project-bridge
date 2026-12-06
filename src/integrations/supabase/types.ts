@@ -48,6 +48,7 @@ export type Database = {
           id: number
           instagram_url: string | null
           message: string
+          owner_name: string | null
           teaser: string
           tier: string
           tiktok_url: string | null
@@ -59,6 +60,7 @@ export type Database = {
           id?: number
           instagram_url?: string | null
           message: string
+          owner_name?: string | null
           teaser: string
           tier: string
           tiktok_url?: string | null
@@ -69,6 +71,7 @@ export type Database = {
           id?: number
           instagram_url?: string | null
           message?: string
+          owner_name?: string | null
           teaser?: string
           tier?: string
           tiktok_url?: string | null
