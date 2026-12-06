@@ -19,4 +19,4 @@
 # COSMIC DIAMOND mobile performance
 
 - [x] Reduce only COSMIC DIAMOND glow and particle budgets by 60%, remove costly refraction/blur/shadows, and slightly reduce its size.
-- [x] Check mobile orbit, focus, and simulated launch rendering; preserve Standard, Gold, and galaxy effects.
+- [x] Check mobile orbit, focus, and launch rendering; remove verification capsules and restore numbering; preserve Standard, Gold, and galaxy effects.
