@@ -8,7 +8,6 @@ import {
   TEASER_MAX,
   TIERS,
   normalizeSocialUrl,
-  socialRuleError,
   type Platform,
 } from "./capsules";
 import { listCapsulesServer, reactServer, sealCapsuleServer } from "./capsules.server";
@@ -37,16 +36,13 @@ function socialField(platform: Platform) {
 export const sealSchema = z
   .object({
     ownerName: z.string().trim().min(1, "Capsule owner name is required").max(OWNER_NAME_MAX),
-    tier: z.enum(["standard", "vip"]),
+    tier: z.enum(["standard", "vip", "cosmic"]),
     category: z.enum(["confession", "prediction", "secret", "letter"]),
     tiktokUrl: socialField("tiktok"),
     instagramUrl: socialField("instagram"),
+    facebookUrl: socialField("facebook"),
     teaser: z.string().trim().min(1, "Teaser title is required").max(TEASER_MAX),
     message: z.string().trim().min(1, "Secret message is required"),
-  })
-  .superRefine((data, ctx) => {
-    const message = socialRuleError(data.tier, data.tiktokUrl, data.instagramUrl);
-    if (message) ctx.addIssue({ code: "custom", message, path: ["tiktokUrl"] });
   })
   .refine((data) => data.message.length <= TIERS[data.tier].maxChars, {
     message: "Secret message is too long for this tier",

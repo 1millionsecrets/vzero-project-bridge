@@ -4,12 +4,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
-
 @theme inline {
-  --font-sans: 'Space Grotesk', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
+  --color-diamond: var(--diamond);
+  --color-diamond-foreground: var(--diamond-foreground);
   --color-success: var(--success);
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -50,6 +51,8 @@
   --primary-foreground: #03040b;
   --gold: #ffc53d;
   --gold-foreground: #1a1200;
+  --diamond: #dff6ff;
+  --diamond-foreground: #06101c;
   --success: #4ade80;
   --secondary: #141729;
   --secondary-foreground: #e7ebf7;
@@ -100,5 +103,11 @@
     background:
       repeating-linear-gradient(0deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 3px),
       linear-gradient(135deg, #9a7116 0%, #634509 45%, #86601a 70%, #3f2b06 100%);
+  }
+
+  .brushed-diamond {
+    background:
+      repeating-linear-gradient(125deg, rgb(255 255 255 / 0.12) 0 1px, transparent 1px 12px),
+      linear-gradient(135deg, #164a68 0%, #0c263f 32%, #316c96 52%, #0a1d33 76%, #174c70 100%);
   }
 }

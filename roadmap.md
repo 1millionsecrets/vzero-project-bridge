@@ -6,3 +6,12 @@
 - [x] Replace the launch with a close chase camera, shake, speed lines, glow, and motion blur.
 - [x] Delete test capsules #000003/#000004 and restart real numbering at #000001.
 - [x] Test Standard and VIP purchases, then verify the finished galaxy and launch.
+
+# COSMIC DIAMOND release
+
+- [x] Add the $10 COSMIC DIAMOND tier with a 1,600-character limit and preserve Silver/Gold pricing and limits.
+- [x] Make Instagram, TikTok, and Facebook optional on every tier, including empty submissions and detail icons.
+- [x] Build the faceted crystal COSMIC DIAMOND capsule, higher orbit, premium badges, and launch treatment.
+- [x] Add Gold and COSMIC DIAMOND demos and update all demo owners to Faheem (Founder).
+- [ ] Add website social links to the footer and success card once URLs are supplied.
+- [x] Test all three purchase flows, then remove verification purchases and reset real numbering.

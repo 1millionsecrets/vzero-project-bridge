@@ -1,38 +1,37 @@
-
-
-import { Check, Copy, Lock, Orbit, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { formatCapsuleId, type Capsule } from '@/lib/capsules'
-import { copyText, shareUrlFor } from '@/lib/clipboard'
-import { cn } from '@/lib/utils'
-import { InstagramIcon, TikTokIcon } from './social-icons'
+import { Check, Copy, Lock, Orbit, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { formatCapsuleId, type Capsule } from "@/lib/capsules";
+import { copyText, shareUrlFor } from "@/lib/clipboard";
+import { cn } from "@/lib/utils";
+import { WebsiteSocialLinks } from "./website-social-links";
 
 export function SealedShareCard({
   capsule,
   onClose,
   onView,
 }: {
-  capsule: Capsule
-  onClose: () => void
-  onView: () => void
+  capsule: Capsule;
+  onClose: () => void;
+  onView: () => void;
 }) {
-  const [copied, setCopied] = useState(false)
-  const [url, setUrl] = useState('')
-  const vip = capsule.tier === 'vip'
+  const [copied, setCopied] = useState(false);
+  const [url, setUrl] = useState("");
+  const vip = capsule.tier === "vip";
+  const cosmic = capsule.tier === "cosmic";
 
   useEffect(() => {
-    setUrl(shareUrlFor(capsule.id))
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [capsule.id, onClose])
+    setUrl(shareUrlFor(capsule.id));
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [capsule.id, onClose]);
 
   const copy = async () => {
     if (await copyText(shareUrlFor(capsule.id))) {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2200)
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
     }
-  }
+  };
 
   return (
     <div className="absolute inset-0 z-40 flex items-center justify-center bg-background/50 p-4 backdrop-blur-sm">
@@ -41,8 +40,12 @@ export function SealedShareCard({
         aria-modal="true"
         aria-labelledby="sealed-title"
         className={cn(
-          'glass relative flex w-full max-w-md animate-in flex-col items-center gap-5 rounded-3xl p-6 text-center duration-500 fade-in zoom-in-95 sm:p-8',
-          vip ? 'shadow-[0_0_80px_-20px_var(--gold)]' : 'shadow-[0_0_80px_-20px_var(--primary)]',
+          "glass relative flex w-full max-w-md animate-in flex-col items-center gap-5 rounded-3xl p-6 text-center duration-500 fade-in zoom-in-95 sm:p-8",
+          cosmic
+            ? "border-diamond/60 shadow-[0_0_90px_-16px_var(--diamond)]"
+            : vip
+              ? "shadow-[0_0_80px_-20px_var(--gold)]"
+              : "shadow-[0_0_80px_-20px_var(--primary)]",
         )}
       >
         <button
@@ -55,16 +58,30 @@ export function SealedShareCard({
         </button>
         <span
           className={cn(
-            'flex size-16 items-center justify-center rounded-full border-2',
-            vip ? 'border-gold text-gold shadow-[0_0_36px_var(--gold)]' : 'border-primary text-primary shadow-[0_0_36px_var(--primary)]',
+            "flex size-16 items-center justify-center rounded-full border-2",
+            cosmic
+              ? "border-diamond text-diamond shadow-[0_0_42px_var(--diamond)]"
+              : vip
+                ? "border-gold text-gold shadow-[0_0_36px_var(--gold)]"
+                : "border-primary text-primary shadow-[0_0_36px_var(--primary)]",
           )}
         >
           <Lock className="size-7" aria-hidden="true" />
         </span>
         <div className="flex flex-col gap-2">
-          <span className={cn('font-mono text-xs tracking-[0.3em]', vip ? 'text-gold' : 'text-primary')}>
-            {`${formatCapsuleId(capsule.id)} · ${vip ? 'VIP GOLD' : 'STANDARD'}`}
+          <span
+            className={cn(
+              "font-mono text-xs tracking-[0.3em]",
+              cosmic ? "text-diamond" : vip ? "text-gold" : "text-primary",
+            )}
+          >
+            {`${formatCapsuleId(capsule.id)} · ${cosmic ? "COSMIC DIAMOND" : vip ? "VIP GOLD" : "STANDARD"}`}
           </span>
+          {cosmic && (
+            <span className="mx-auto w-fit rounded-full border border-diamond/50 bg-diamond/15 px-3 py-1 font-mono text-[9px] font-bold tracking-[0.2em] text-diamond uppercase">
+              LAUNCHING · MOST PREMIUM
+            </span>
+          )}
           <h2 id="sealed-title" className="font-sans text-3xl font-bold text-foreground">
             Sealed Until 2035!
           </h2>
@@ -74,28 +91,34 @@ export function SealedShareCard({
         </div>
 
         <div className="flex w-full items-center gap-2 rounded-full border border-border bg-background/50 py-1 pr-1 pl-4">
-          <span className="min-w-0 flex-1 truncate text-left font-mono text-xs text-muted-foreground">{url}</span>
+          <span className="min-w-0 flex-1 truncate text-left font-mono text-xs text-muted-foreground">
+            {url}
+          </span>
           <button
             type="button"
             onClick={copy}
             className={cn(
-              'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition hover:brightness-110',
-              vip ? 'bg-gold text-gold-foreground' : 'bg-primary text-primary-foreground',
+              "flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition hover:brightness-110",
+              cosmic
+                ? "bg-diamond text-diamond-foreground"
+                : vip
+                  ? "bg-gold text-gold-foreground"
+                  : "bg-primary text-primary-foreground",
             )}
           >
-            {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
-            {copied ? 'Copied' : 'Copy Shareable Link'}
+            {copied ? (
+              <Check className="size-4" aria-hidden="true" />
+            ) : (
+              <Copy className="size-4" aria-hidden="true" />
+            )}
+            {copied ? "Copied" : "Copy Shareable Link"}
           </button>
         </div>
         <span className="sr-only" role="status">
-          {copied ? 'Link copied to clipboard' : ''}
+          {copied ? "Link copied to clipboard" : ""}
         </span>
 
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span>Paste into your bio or story on</span>
-          <TikTokIcon className="size-4 text-foreground" />
-          <InstagramIcon className="size-4 text-foreground" />
-        </div>
+        <WebsiteSocialLinks />
 
         <button
           type="button"
@@ -107,5 +130,5 @@ export function SealedShareCard({
         </button>
       </section>
     </div>
-  )
+  );
 }

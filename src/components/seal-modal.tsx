@@ -1,5 +1,6 @@
 import { Loader2, Lock, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import {
   CATEGORIES,
   OWNER_NAME_MAX,
@@ -14,13 +15,14 @@ import {
   type Platform,
   type Tier,
 } from "@/lib/capsules";
-import { cn } from "@/lib/utils";
-import { useServerFn } from "@tanstack/react-start";
 import { sealCapsule } from "@/lib/capsules.functions";
+import { cn } from "@/lib/utils";
 import { PlatformIcon } from "./social-icons";
 
 const fieldClass =
   "w-full rounded-xl border border-border bg-background/50 px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+const SOCIAL_PLATFORMS: Platform[] = ["instagram", "tiktok", "facebook"];
+const TIER_ORDER: Tier[] = ["standard", "vip", "cosmic"];
 
 export function SealModal({
   nextNumber,
@@ -37,8 +39,11 @@ export function SealModal({
   const [ownerName, setOwnerName] = useState("");
   const [tier, setTier] = useState<Tier>(initialTier);
   const [category, setCategory] = useState<Category>("secret");
-  const [standardPlatform, setStandardPlatform] = useState<Platform>("instagram");
-  const [socials, setSocials] = useState<Record<Platform, string>>({ tiktok: "", instagram: "" });
+  const [socials, setSocials] = useState<Record<Platform, string>>({
+    instagram: "",
+    tiktok: "",
+    facebook: "",
+  });
   const [teaser, setTeaser] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -48,20 +53,14 @@ export function SealModal({
 
   const maxChars = TIERS[tier].maxChars;
   const vip = tier === "vip";
+  const cosmic = tier === "cosmic";
   const normalized: Record<Platform, string | null> = {
-    tiktok:
-      vip || standardPlatform === "tiktok" ? normalizeSocialUrl("tiktok", socials.tiktok) : null,
-    instagram:
-      vip || standardPlatform === "instagram"
-        ? normalizeSocialUrl("instagram", socials.instagram)
-        : null,
+    instagram: normalizeSocialUrl("instagram", socials.instagram),
+    tiktok: normalizeSocialUrl("tiktok", socials.tiktok),
+    facebook: normalizeSocialUrl("facebook", socials.facebook),
   };
   const invalid = (p: Platform) => socials[p].trim().length > 0 && normalized[p] == null;
-  const socialsValid = vip
-    ? Boolean(
-        normalized.tiktok && normalized.instagram && !invalid("tiktok") && !invalid("instagram"),
-      )
-    : Boolean(normalized[standardPlatform] && !invalid(standardPlatform));
+  const socialsValid = !SOCIAL_PLATFORMS.some(invalid);
   const tooLong = message.length > maxChars;
   const canSubmit =
     ownerName.trim().length > 0 &&
@@ -117,6 +116,7 @@ export function SealModal({
           category,
           tiktokUrl: normalized.tiktok ?? "",
           instagramUrl: normalized.instagram ?? "",
+          facebookUrl: normalized.facebook ?? "",
           teaser,
           message,
         },
@@ -130,9 +130,12 @@ export function SealModal({
   };
 
   const socialInput = (p: Platform) => (
-    <div key={p} className="flex flex-col gap-1">
-      <label htmlFor={`${ids}-${p}`} className="sr-only">
-        {`${PLATFORMS[p].label} profile link`}
+    <div key={p} className="flex flex-col gap-1.5">
+      <label
+        htmlFor={`${ids}-${p}`}
+        className="text-xs font-semibold tracking-wide text-muted-foreground"
+      >
+        {`${PLATFORMS[p].label} (Optional)`}
       </label>
       <div className="relative">
         <PlatformIcon
@@ -145,10 +148,9 @@ export function SealModal({
           inputMode="url"
           value={socials[p]}
           onChange={(e) => setSocials((prev) => ({ ...prev, [p]: e.target.value }))}
-          placeholder={PLATFORMS[p].example}
+          placeholder="Paste link if you want, or leave empty"
           autoComplete="off"
           maxLength={SOCIAL_URL_MAX}
-          required
           aria-invalid={invalid(p)}
           aria-describedby={invalid(p) ? `${ids}-${p}-error` : undefined}
           className={cn(fieldClass, "h-11 pl-10", invalid(p) && "border-destructive/60")}
@@ -169,7 +171,7 @@ export function SealModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${ids}-title`}
-        className="glass relative flex max-h-[92dvh] w-full max-w-lg animate-in flex-col overflow-hidden rounded-t-3xl duration-300 fade-in slide-in-from-bottom-10 sm:rounded-3xl"
+        className="glass relative flex max-h-[92dvh] w-full max-w-2xl animate-in flex-col overflow-hidden rounded-t-3xl duration-300 fade-in slide-in-from-bottom-10 sm:rounded-3xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-border px-5 pt-5 pb-4">
           <div className="flex flex-col gap-1">
@@ -218,10 +220,11 @@ export function SealModal({
             <legend className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               Capsule tier
             </legend>
-            <div role="radiogroup" className="grid grid-cols-2 gap-2">
-              {(["standard", "vip"] as Tier[]).map((t) => {
+            <div role="radiogroup" className="grid grid-cols-3 items-stretch gap-2">
+              {TIER_ORDER.map((t) => {
                 const active = tier === t;
                 const isVip = t === "vip";
+                const isCosmic = t === "cosmic";
                 return (
                   <button
                     key={t}
@@ -230,32 +233,57 @@ export function SealModal({
                     aria-checked={active}
                     onClick={() => setTier(t)}
                     className={cn(
-                      "flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition",
+                      "relative flex flex-col items-start gap-1 rounded-2xl border p-2.5 text-left transition sm:p-3",
                       active &&
                         !isVip &&
+                        !isCosmic &&
                         "border-primary bg-primary/15 shadow-[0_0_24px_-6px_var(--primary)]",
                       active &&
                         isVip &&
                         "border-gold bg-gold/15 shadow-[0_0_24px_-6px_var(--gold)]",
-                      !active && "border-border bg-background/30 hover:border-foreground/30",
+                      isCosmic &&
+                        "border-diamond/70 bg-diamond/10 shadow-[0_0_30px_-5px_var(--diamond)] sm:-translate-y-2 sm:scale-[1.04]",
+                      !active &&
+                        !isCosmic &&
+                        "border-border bg-background/30 hover:border-foreground/30",
                     )}
                   >
+                    {isVip && (
+                      <span className="mb-1 font-mono text-[8px] font-bold tracking-[0.12em] text-gold uppercase sm:text-[9px]">
+                        Most Popular
+                      </span>
+                    )}
+                    {isCosmic && (
+                      <>
+                        <span className="mb-1 font-mono text-[7px] font-bold tracking-[0.08em] text-diamond uppercase sm:text-[9px]">
+                          NEW LAUNCH - KING OF GALAXY
+                        </span>
+                        <span className="rounded-full border border-diamond/50 bg-diamond/15 px-1.5 py-0.5 font-mono text-[7px] font-bold tracking-[0.08em] text-diamond uppercase sm:text-[8px]">
+                          LAUNCHING · MOST PREMIUM
+                        </span>
+                      </>
+                    )}
                     <span
                       className={cn(
-                        "flex items-center gap-2 text-sm font-bold",
-                        isVip ? "text-gold" : "text-primary",
+                        "mt-auto flex items-center gap-1.5 text-[11px] font-bold sm:text-sm",
+                        isCosmic ? "text-diamond" : isVip ? "text-gold" : "text-primary",
                       )}
                     >
                       <span
-                        className={cn("size-2.5 rounded-full", isVip ? "bg-gold" : "bg-primary")}
+                        className={cn(
+                          "size-2.5 shrink-0 rounded-full",
+                          isCosmic ? "bg-diamond" : isVip ? "bg-gold" : "bg-primary",
+                        )}
                         aria-hidden="true"
                       />
                       {`${TIERS[t].label} ($${TIERS[t].price})`}
                     </span>
-                    <span className="text-xs leading-relaxed text-muted-foreground">
-                      {isVip
-                        ? `${TIERS[t].maxChars.toLocaleString("en-US")} chars · Gold capsule · Core orbit`
-                        : `${TIERS[t].maxChars} chars (~${TIERS[t].words} words) · Cyan capsule`}
+                    <span className="text-[10px] leading-relaxed text-muted-foreground sm:text-xs">
+                      {isCosmic
+                        ? `${TIERS[t].maxChars.toLocaleString("en-US")} chars · Crystal capsule · High orbit`
+                        : isVip
+                          ? `${TIERS[t].maxChars.toLocaleString("en-US")} chars · Gold capsule · Core orbit`
+                          : `${TIERS[t].maxChars} chars (~${TIERS[t].words} words) · Cyan capsule`}
                     </span>
                   </button>
                 );
@@ -284,44 +312,12 @@ export function SealModal({
             </select>
           </div>
 
-          {vip ? (
-            <div className="flex flex-col gap-2">
-              <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Social profile links
-              </span>
-              <p className="-mt-1 text-xs leading-relaxed text-muted-foreground">
-                Paste your full profile link so people can still find you if you change your
-                username. Add at least one.
-              </p>
-              {(["tiktok", "instagram"] as Platform[]).map(socialInput)}
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor={`${ids}-platform`}
-                className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-              >
-                Choose: Instagram OR TikTok
-              </label>
-              <select
-                id={`${ids}-platform`}
-                value={standardPlatform}
-                onChange={(e) => setStandardPlatform(e.target.value as Platform)}
-                className={cn(fieldClass, "h-11")}
-              >
-                <option value="instagram" className="bg-background">
-                  Instagram
-                </option>
-                <option value="tiktok" className="bg-background">
-                  TikTok
-                </option>
-              </select>
-              <p className="-mt-1 text-xs leading-relaxed text-muted-foreground">
-                Add only 1 profile link for Standard Cyan.
-              </p>
-              {socialInput(standardPlatform)}
-            </div>
-          )}
+          <div className="flex flex-col gap-3">
+            <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              Social profile links (Optional)
+            </span>
+            <div className="grid gap-3 sm:grid-cols-3">{SOCIAL_PLATFORMS.map(socialInput)}</div>
+          </div>
 
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
@@ -364,21 +360,21 @@ export function SealModal({
                 )}
                 aria-live="polite"
               >
-                {`${message.length.toLocaleString("en-US")}/${maxChars.toLocaleString("en-US")}`}
+                {`${message.length.toLocaleString("en-US")} / ${maxChars.toLocaleString("en-US")}`}
               </span>
             </div>
             <textarea
               id={`${ids}-message`}
               value={message}
-              onChange={(e) => setMessage(e.target.value.slice(0, TIERS.vip.maxChars))}
-              rows={vip ? 7 : 4}
+              onChange={(e) => setMessage(e.target.value.slice(0, TIERS.cosmic.maxChars))}
+              rows={cosmic ? 8 : vip ? 7 : 4}
               placeholder="Encrypted until the whole vault opens."
               required
               aria-invalid={tooLong}
               className={cn(fieldClass, "resize-none py-3 leading-relaxed")}
             />
             {tooLong && (
-              <p className="text-xs text-destructive">{`Standard capsules hold ${maxChars} characters. Shorten it or upgrade to VIP Gold.`}</p>
+              <p className="text-xs text-destructive">{`${TIERS[tier].label} capsules hold ${maxChars} characters.`}</p>
             )}
           </div>
 
@@ -396,9 +392,11 @@ export function SealModal({
             disabled={!canSubmit}
             className={cn(
               "flex h-12 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-bold tracking-wide transition disabled:cursor-not-allowed disabled:opacity-40",
-              vip
-                ? "bg-gold text-gold-foreground shadow-[0_0_30px_-4px_var(--gold)]"
-                : "bg-primary text-primary-foreground shadow-[0_0_30px_-4px_var(--primary)]",
+              cosmic
+                ? "bg-diamond text-diamond-foreground shadow-[0_0_34px_-3px_var(--diamond)]"
+                : vip
+                  ? "bg-gold text-gold-foreground shadow-[0_0_30px_-4px_var(--gold)]"
+                  : "bg-primary text-primary-foreground shadow-[0_0_30px_-4px_var(--primary)]",
             )}
           >
             {submitting && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}

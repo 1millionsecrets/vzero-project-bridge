@@ -110,7 +110,7 @@ export function TopHud({
           )}
         </form>
 
-        <div className="order-2 flex w-full gap-2 sm:order-none sm:w-auto">
+        <div className="order-2 flex w-full flex-wrap gap-2 sm:order-none sm:w-auto sm:flex-nowrap">
           <button
             type="button"
             onClick={() => onSeal("standard")}
@@ -137,6 +137,19 @@ export function TopHud({
               VIP Gold · 1,200 chars
             </span>
           </button>
+          <button
+            type="button"
+            onClick={() => onSeal("cosmic")}
+            className="flex h-10 flex-1 basis-full flex-col items-center justify-center rounded-full border border-diamond/70 bg-diamond px-4 leading-none whitespace-nowrap text-diamond-foreground sm:basis-auto shadow-[0_0_28px_-3px_var(--diamond)] transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-diamond focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:flex-none"
+          >
+            <span className="flex items-center gap-1 text-xs font-bold tracking-wider">
+              <Plus className="size-3.5" aria-hidden="true" />
+              COSMIC DIAMOND $10
+            </span>
+            <span className="mt-0.5 text-[10px] font-medium opacity-80">
+              LAUNCHING · MOST PREMIUM · 1,600 chars
+            </span>
+          </button>
         </div>
       </div>
 
@@ -148,6 +161,7 @@ export function TopHud({
           {FILTERS.map((f) => {
             const active = f.value === filter;
             const vip = f.value === "vip";
+            const cosmic = f.value === "cosmic";
             return (
               <button
                 key={f.value}
@@ -156,10 +170,12 @@ export function TopHud({
                 onClick={() => onFilterChange(f.value)}
                 className={cn(
                   "glass h-8 shrink-0 rounded-full px-4 text-xs font-semibold tracking-wide whitespace-nowrap transition focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none",
-                  active && !vip && "border-primary/70 bg-primary/20 text-primary",
+                  active && !vip && !cosmic && "border-primary/70 bg-primary/20 text-primary",
                   active && vip && "border-gold/70 bg-gold/20 text-gold",
+                  active && cosmic && "border-diamond/70 bg-diamond/20 text-diamond",
                   !active && vip && "text-gold/90 hover:text-gold",
-                  !active && !vip && "text-muted-foreground hover:text-foreground",
+                  !active && cosmic && "text-diamond/90 hover:text-diamond",
+                  !active && !vip && !cosmic && "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {f.label}

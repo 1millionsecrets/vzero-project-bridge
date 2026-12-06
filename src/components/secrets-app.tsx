@@ -4,7 +4,7 @@ import { listCapsules } from "@/lib/capsules.functions";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import {
-  DEMO_CAPSULE,
+  DEMO_CAPSULES,
   findCapsule,
   matchesFilter,
   type Capsule,
@@ -19,6 +19,7 @@ import { SealModal } from "./seal-modal";
 import { SealedShareCard } from "./sealed-share-card";
 import { TopHud } from "./top-hud";
 import { WelcomeOverlay } from "./welcome-overlay";
+import { WebsiteSocialLinks } from "./website-social-links";
 
 const GalaxySceneLazy = lazy(() => import("./galaxy-scene"));
 const sceneFallback = (
@@ -43,7 +44,7 @@ const fetcher = (): Promise<CapsulesResponse> => listCapsules();
 export function SecretsApp({ initialSecretId }: { initialSecretId: number | null }) {
   const { data, mutate } = useSWR("/api/capsules", fetcher, { refreshInterval: 20000 });
   const capsules = useMemo(() => data?.capsules ?? [], [data]);
-  const galaxyCapsules = useMemo(() => [DEMO_CAPSULE, ...capsules], [capsules]);
+  const galaxyCapsules = useMemo(() => [...DEMO_CAPSULES, ...capsules], [capsules]);
   const total = data?.total ?? 0;
   const nextNumber = capsules.reduce((max, c) => Math.max(max, c.id), 0) + 1;
 
@@ -206,6 +207,7 @@ export function SecretsApp({ initialSecretId }: { initialSecretId: number | null
       )}
 
       <FounderPolicyButton />
+      <WebsiteSocialLinks className="absolute right-3 bottom-3 z-20" />
     </main>
   );
 }

@@ -45,6 +45,7 @@ export type Database = {
         Row: {
           category: string
           created_at: string
+          facebook_url: string | null
           id: number
           instagram_url: string | null
           message: string
@@ -57,6 +58,7 @@ export type Database = {
         Insert: {
           category: string
           created_at?: string
+          facebook_url?: string | null
           id?: number
           instagram_url?: string | null
           message: string
@@ -68,6 +70,7 @@ export type Database = {
         Update: {
           category?: string
           created_at?: string
+          facebook_url?: string | null
           id?: number
           instagram_url?: string | null
           message?: string

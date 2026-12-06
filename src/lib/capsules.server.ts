@@ -25,6 +25,7 @@ type Row = {
   created_at: string;
   tiktok_url: string | null;
   instagram_url: string | null;
+  facebook_url: string | null;
 };
 
 const isReaction = (v: string): v is Reaction => (REACTION_KEYS as string[]).includes(v);
@@ -41,6 +42,7 @@ function toPublic(
     category: row.category as Category,
     tiktokUrl: row.tiktok_url,
     instagramUrl: row.instagram_url,
+    facebookUrl: row.facebook_url,
     teaser: row.teaser,
     message: unlocked ? (row.message ?? null) : null,
     createdAt: new Date(row.created_at).toISOString(),
@@ -76,8 +78,8 @@ export async function listCapsulesServer() {
   const unlocked = isVaultUnlocked();
   const db = await admin();
   const cols = unlocked
-    ? "id, owner_name, tier, category, teaser, message, created_at, tiktok_url, instagram_url"
-    : "id, owner_name, tier, category, teaser, created_at, tiktok_url, instagram_url";
+    ? "id, owner_name, tier, category, teaser, message, created_at, tiktok_url, instagram_url, facebook_url"
+    : "id, owner_name, tier, category, teaser, created_at, tiktok_url, instagram_url, facebook_url";
   const rows: Row[] = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await db
@@ -106,6 +108,7 @@ export async function sealCapsuleServer(values: {
   category: Category;
   tiktokUrl: string | null;
   instagramUrl: string | null;
+  facebookUrl: string | null;
   teaser: string;
   message: string;
 }): Promise<{ capsule: Capsule; error?: undefined } | { error: string; capsule?: undefined }> {
@@ -123,8 +126,11 @@ export async function sealCapsuleServer(values: {
       message: values.message,
       tiktok_url: values.tiktokUrl,
       instagram_url: values.instagramUrl,
+      facebook_url: values.facebookUrl,
     })
-    .select("id, owner_name, tier, category, teaser, created_at, tiktok_url, instagram_url")
+    .select(
+      "id, owner_name, tier, category, teaser, created_at, tiktok_url, instagram_url, facebook_url",
+    )
     .single();
   if (error) {
     console.error(error);

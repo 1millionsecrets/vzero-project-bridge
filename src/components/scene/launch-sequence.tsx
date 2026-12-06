@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { capsuleOrbit, type Capsule } from "@/lib/capsules";
 import { LAUNCH } from "@/lib/launch";
-import { getAssets, HALF, RADIUS, VIP_SCALE } from "./capsule-mesh";
+import { getAssets, HALF, RADIUS, tierScale } from "./capsule-mesh";
 import { getGlowTexture, getLockTexture, getScrollTexture } from "./textures";
 
 const ANCHOR_DISTANCE = 2.1;
@@ -54,7 +54,7 @@ function makeSpeedLines() {
 export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: () => void }) {
   const { geometry, material } = getAssets();
   const tier = capsule.tier;
-  const accent = tier === "vip" ? "#ffc53d" : "#2ee6ff";
+  const accent = tier === "cosmic" ? "#bfe9ff" : tier === "vip" ? "#ffc53d" : "#2ee6ff";
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const controls = useThree((s) => s.controls) as unknown as { enabled: boolean } | null;
@@ -173,11 +173,7 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
         .addScaledVector(target, e * e);
       g.position.copy(pos);
       g.scale.setScalar(
-        THREE.MathUtils.lerp(
-          s.launchScale,
-          tier === "vip" ? VIP_SCALE : 1,
-          easeOut(span(f, 0.45, 1)),
-        ),
+        THREE.MathUtils.lerp(s.launchScale, tierScale(tier), easeOut(span(f, 0.45, 1))),
       );
       dir.copy(pos).sub(prev);
       if (dir.lengthSq() > 1e-8) forward.copy(dir).normalize();
@@ -303,7 +299,7 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
 
     if (shockwave.current) {
       const w = span(t, LAUNCH.ignite, LAUNCH.ignite + 1.3);
-      shockwave.current.visible = tier === "vip" && t >= LAUNCH.ignite && w < 1;
+      shockwave.current.visible = tier !== "standard" && t >= LAUNCH.ignite && w < 1;
       shockwave.current.position.copy(s.launchFrom);
       shockwave.current.quaternion.copy(camera.quaternion);
       shockwave.current.scale.setScalar(0.3 + easeOut(w) * 9);
@@ -418,7 +414,7 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
           <sprite position={[0, -0.48, 0]} scale={[0.58, 0.72, 1]}>
             <spriteMaterial
               map={glow}
-              color={tier === "vip" ? "#ff8a1f" : "#3b82f6"}
+              color={tier === "cosmic" ? "#93c5fd" : tier === "vip" ? "#ff8a1f" : "#3b82f6"}
               transparent
               opacity={0.78}
               depthWrite={false}

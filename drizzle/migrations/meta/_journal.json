@@ -22,6 +22,13 @@
       "when": 1796561470640,
       "tag": "0002_reset_capsule_numbering_after_purchase_tests",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796576565977,
+      "tag": "0003_add_optional_facebook_capsule_link",
+      "breakpoints": true
     }
   ]
 }
