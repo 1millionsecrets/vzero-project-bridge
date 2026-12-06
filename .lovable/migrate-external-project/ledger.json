@@ -1,0 +1,9 @@
+[
+{"capability":"code","source":"Next.js app (galaxy 3D vault)","outcome":"migrate","status":"done","next_action":"none"},
+{"capability":"schema","source":"Drizzle capsules + capsule_reactions","outcome":"migrate","status":"done","next_action":"none"},
+{"capability":"records","source":"Postgres via DATABASE_URL","outcome":"migrate","status":"pending","next_action":"user exports capsules and capsule_reactions as CSV"},
+{"capability":"auth","source":"none","outcome":"n/a","status":"verified","next_action":"none"},
+{"capability":"public endpoints","source":"/api/capsules, /api/capsules/[id]/reactions (app-internal)","outcome":"replaced by server functions","status":"done","next_action":"none"},
+{"capability":"analytics","source":"@vercel/analytics","outcome":"dropped (Vercel-only)","status":"accepted","next_action":"Lovable built-in analytics covers visits"},
+{"capability":"payments","source":"none in code ($3/$6 shown as copy only)","outcome":"n/a","status":"verified","next_action":"none"}
+]

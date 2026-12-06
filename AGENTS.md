@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## App rules
+- Capsule tables have RLS with no anon/auth grants; all reads/writes go through src/lib/capsules.functions.ts using the admin client. Why: secret messages must never reach browsers before the vault unlock date.
+- The 3D galaxy (three/@react-three) loads via React.lazy inside ClientOnly. Why: WebGL is browser-only and breaks SSR.
