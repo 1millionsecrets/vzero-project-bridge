@@ -33,4 +33,4 @@ use the editor.
 - Capsule tables have RLS with no anon/auth grants; all reads/writes go through src/lib/capsules.functions.ts using the admin client. Why: secret messages must never reach browsers before the vault unlock date.
 - The 3D galaxy (three/@react-three) loads via React.lazy inside ClientOnly. Why: WebGL is browser-only and breaks SSR.
 
-- Keep COSMIC DIAMOND GPU budgets in src/lib/cosmic-effects.ts and its materials transmission-free; gate launch blur off only for this tier. Why: avoid mobile refraction render passes while preserving Standard, Gold, and galaxy quality.
+- Restrict offered tiers and public capsule reads to the active tier set; preserve retired buyer records without sending them to the renderer. Why: removed tiers cannot be purchased or trigger unsupported 3D materials.

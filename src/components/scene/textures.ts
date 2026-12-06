@@ -160,7 +160,7 @@ export function getScrollTexture(tier: Tier) {
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d")!;
-  const accent = tier === "cosmic" ? "190,235,255" : tier === "vip" ? "255,197,61" : "46,230,255";
+  const accent = tier === "vip" ? "255,197,61" : "46,230,255";
   const paper = ctx.createLinearGradient(0, 0, w, h);
   paper.addColorStop(0, "#f6efdc");
   paper.addColorStop(1, "#e4d6b4");
@@ -169,7 +169,7 @@ export function getScrollTexture(tier: Tier) {
   ctx.strokeStyle = `rgba(${accent},0.9)`;
   ctx.lineWidth = 6;
   ctx.strokeRect(10, 10, w - 20, h - 20);
-  const rand = seeded(tier === "cosmic" ? 13 : tier === "vip" ? 5 : 9);
+  const rand = seeded(tier === "vip" ? 5 : 9);
   for (let y = 48; y < h - 36; y += 22) {
     let x = 28;
     while (x < w - 40) {
@@ -223,7 +223,7 @@ export function getOwnerTexture(ownerName: string, tier: Tier, isDemo: boolean) 
   canvas.width = 512;
   canvas.height = 128;
   const ctx = canvas.getContext("2d")!;
-  const accent = tier === "cosmic" ? "#dff6ff" : tier === "vip" ? "#ffc53d" : "#2ee6ff";
+  const accent = tier === "vip" ? "#ffc53d" : "#2ee6ff";
   const name = ownerName.trim().slice(0, 28).toUpperCase() || "UNKNOWN";
   const label = isDemo ? `DEMO · ${name}` : name;
   ctx.font = '700 42px "Space Grotesk", sans-serif';
@@ -245,36 +245,6 @@ export function getOwnerTexture(ownerName: string, tier: Tier, isDemo: boolean) 
   texture.colorSpace = THREE.SRGBColorSpace;
   ownerTextures.set(key, texture);
   return texture;
-}
-
-let premiumTexture: THREE.CanvasTexture | null = null;
-
-export function getPremiumTexture() {
-  if (premiumTexture) return premiumTexture;
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 160;
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "rgba(3,4,11,0.78)";
-  ctx.strokeStyle = "#dff6ff";
-  ctx.lineWidth = 3;
-  ctx.shadowColor = "#8fd7ff";
-  ctx.shadowBlur = 18;
-  ctx.beginPath();
-  ctx.roundRect(32, 18, 448, 124, 30);
-  ctx.fill();
-  ctx.stroke();
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#ffffff";
-  ctx.font = '700 34px "Space Grotesk", sans-serif';
-  ctx.fillText("LAUNCHING", 256, 58);
-  ctx.fillStyle = "#bfe9ff";
-  ctx.font = '700 29px "Space Grotesk", sans-serif';
-  ctx.fillText("MOST PREMIUM", 256, 105);
-  premiumTexture = new THREE.CanvasTexture(canvas);
-  premiumTexture.colorSpace = THREE.SRGBColorSpace;
-  return premiumTexture;
 }
 
 const socialTextures = new Map<string, THREE.CanvasTexture>();
@@ -321,7 +291,7 @@ export function getSocialTexture(platforms: Platform[], tier: Tier) {
   canvas.width = 512;
   canvas.height = 112;
   const ctx = canvas.getContext("2d")!;
-  const accent = tier === "cosmic" ? "#bfe9ff" : tier === "vip" ? "#ffc53d" : "#2ee6ff";
+  const accent = tier === "vip" ? "#ffc53d" : "#2ee6ff";
   platforms.forEach((platform, i) => {
     const x = 256 + (i - (platforms.length - 1) / 2) * 88;
     ctx.fillStyle = "rgba(3,4,11,0.82)";

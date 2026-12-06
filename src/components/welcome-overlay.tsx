@@ -47,7 +47,7 @@ export function WelcomeOverlay({
           Seal your secret, confession, or prediction in deep space—encrypted until the entire vault
           opens to the world on Jan 1, 2035.
         </p>
-        <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
           <button
             type="button"
             onClick={() => onSeal("standard")}
@@ -79,27 +79,8 @@ export function WelcomeOverlay({
           </button>
           <button
             type="button"
-            onClick={() => onSeal("cosmic")}
-            className="flex flex-col items-center justify-center gap-1 rounded-2xl border-2 border-diamond bg-diamond/15 px-5 py-5 text-diamond shadow-[0_0_42px_-4px_var(--diamond)] transition hover:bg-diamond/25 sm:-my-3 sm:scale-[1.04]"
-          >
-            <span className="font-mono text-[9px] font-bold tracking-[0.14em] uppercase">
-              NEW LAUNCH - KING OF GALAXY
-            </span>
-            <span className="rounded-full border border-diamond/50 bg-diamond/15 px-2.5 py-1 font-mono text-[9px] font-bold tracking-[0.14em] uppercase">
-              MOST PREMIUM - LAUNCHING
-            </span>
-            <span className="flex items-center gap-1.5 text-base font-bold">
-              <Plus className="size-4" aria-hidden="true" />
-              {`COSMIC DIAMOND ${formatCapsuleId(nextNumber)} — $10`}
-            </span>
-            <span className="text-xs font-medium opacity-80">
-              1,600 characters · High orbit · Crystal light trail
-            </span>
-          </button>
-          <button
-            type="button"
             onClick={onExplore}
-            className="h-11 rounded-full border border-border bg-foreground/5 px-5 text-sm font-semibold text-foreground transition hover:bg-foreground/10 sm:col-span-3"
+            className="h-11 rounded-full border border-border bg-foreground/5 px-5 text-sm font-semibold text-foreground transition hover:bg-foreground/10 sm:col-span-2"
           >
             Explore Galaxy
           </button>

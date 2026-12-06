@@ -22,7 +22,7 @@ import { PlatformIcon } from "./social-icons";
 const fieldClass =
   "w-full rounded-xl border border-border bg-background/50 px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
 const SOCIAL_PLATFORMS: Platform[] = ["instagram", "tiktok", "facebook"];
-const TIER_ORDER: Tier[] = ["standard", "vip", "cosmic"];
+const TIER_ORDER: Tier[] = ["standard", "vip"];
 
 export function SealModal({
   nextNumber,
@@ -53,7 +53,6 @@ export function SealModal({
 
   const maxChars = TIERS[tier].maxChars;
   const vip = tier === "vip";
-  const cosmic = tier === "cosmic";
   const normalized: Record<Platform, string | null> = {
     instagram: normalizeSocialUrl("instagram", socials.instagram),
     tiktok: normalizeSocialUrl("tiktok", socials.tiktok),
@@ -220,11 +219,10 @@ export function SealModal({
             <legend className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               Capsule tier
             </legend>
-            <div role="radiogroup" className="grid grid-cols-3 items-stretch gap-2">
+            <div role="radiogroup" className="grid grid-cols-2 items-stretch gap-2">
               {TIER_ORDER.map((t) => {
                 const active = tier === t;
                 const isVip = t === "vip";
-                const isCosmic = t === "cosmic";
                 return (
                   <button
                     key={t}
@@ -236,16 +234,11 @@ export function SealModal({
                       "relative flex flex-col items-start gap-1 rounded-2xl border p-2.5 text-left transition sm:p-3",
                       active &&
                         !isVip &&
-                        !isCosmic &&
                         "border-primary bg-primary/15 shadow-[0_0_24px_-6px_var(--primary)]",
                       active &&
                         isVip &&
                         "border-gold bg-gold/15 shadow-[0_0_24px_-6px_var(--gold)]",
-                      isCosmic &&
-                        "border-diamond/70 bg-diamond/10 shadow-[0_0_30px_-5px_var(--diamond)] sm:-translate-y-2 sm:scale-[1.04]",
-                      !active &&
-                        !isCosmic &&
-                        "border-border bg-background/30 hover:border-foreground/30",
+                      !active && "border-border bg-background/30 hover:border-foreground/30",
                     )}
                   >
                     {isVip && (
@@ -253,37 +246,25 @@ export function SealModal({
                         Most Popular
                       </span>
                     )}
-                    {isCosmic && (
-                      <>
-                        <span className="mb-1 font-mono text-[7px] font-bold tracking-[0.08em] text-diamond uppercase sm:text-[9px]">
-                          NEW LAUNCH - KING OF GALAXY
-                        </span>
-                        <span className="rounded-full border border-diamond/50 bg-diamond/15 px-1.5 py-0.5 font-mono text-[7px] font-bold tracking-[0.08em] text-diamond uppercase sm:text-[8px]">
-                          LAUNCHING · MOST PREMIUM
-                        </span>
-                      </>
-                    )}
                     <span
                       className={cn(
                         "mt-auto flex items-center gap-1.5 text-[11px] font-bold sm:text-sm",
-                        isCosmic ? "text-diamond" : isVip ? "text-gold" : "text-primary",
+                        isVip ? "text-gold" : "text-primary",
                       )}
                     >
                       <span
                         className={cn(
                           "size-2.5 shrink-0 rounded-full",
-                          isCosmic ? "bg-diamond" : isVip ? "bg-gold" : "bg-primary",
+                          isVip ? "bg-gold" : "bg-primary",
                         )}
                         aria-hidden="true"
                       />
                       {`${TIERS[t].label} ($${TIERS[t].price})`}
                     </span>
                     <span className="text-[10px] leading-relaxed text-muted-foreground sm:text-xs">
-                      {isCosmic
-                        ? `${TIERS[t].maxChars.toLocaleString("en-US")} chars · Crystal capsule · High orbit`
-                        : isVip
-                          ? `${TIERS[t].maxChars.toLocaleString("en-US")} chars · Gold capsule · Core orbit`
-                          : `${TIERS[t].maxChars} chars (~${TIERS[t].words} words) · Cyan capsule`}
+                      {isVip
+                        ? `${TIERS[t].maxChars.toLocaleString("en-US")} chars · Gold capsule · Core orbit`
+                        : `${TIERS[t].maxChars} chars (~${TIERS[t].words} words) · Cyan capsule`}
                     </span>
                   </button>
                 );
@@ -366,8 +347,8 @@ export function SealModal({
             <textarea
               id={`${ids}-message`}
               value={message}
-              onChange={(e) => setMessage(e.target.value.slice(0, TIERS.cosmic.maxChars))}
-              rows={cosmic ? 8 : vip ? 7 : 4}
+              onChange={(e) => setMessage(e.target.value.slice(0, TIERS.vip.maxChars))}
+              rows={vip ? 7 : 4}
               placeholder="Encrypted until the whole vault opens."
               required
               aria-invalid={tooLong}
@@ -392,11 +373,9 @@ export function SealModal({
             disabled={!canSubmit}
             className={cn(
               "flex h-12 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-bold tracking-wide transition disabled:cursor-not-allowed disabled:opacity-40",
-              cosmic
-                ? "bg-diamond text-diamond-foreground shadow-[0_0_34px_-3px_var(--diamond)]"
-                : vip
-                  ? "bg-gold text-gold-foreground shadow-[0_0_30px_-4px_var(--gold)]"
-                  : "bg-primary text-primary-foreground shadow-[0_0_30px_-4px_var(--primary)]",
+              vip
+                ? "bg-gold text-gold-foreground shadow-[0_0_30px_-4px_var(--gold)]"
+                : "bg-primary text-primary-foreground shadow-[0_0_30px_-4px_var(--primary)]",
             )}
           >
             {submitting && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}

@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 export function LaunchCaption({ capsule, onSkip }: { capsule: Capsule; onSkip: () => void }) {
   const [step, setStep] = useState(0);
   const vip = capsule.tier === "vip";
-  const cosmic = capsule.tier === "cosmic";
 
   useEffect(() => {
     const timers = LAUNCH_CAPTIONS.slice(1).map((c, i) =>
@@ -15,7 +14,8 @@ export function LaunchCaption({ capsule, onSkip }: { capsule: Capsule; onSkip: (
     return () => timers.forEach(window.clearTimeout);
   }, []);
 
-  const label = (LAUNCH_CAPTIONS[step] ?? LAUNCH_CAPTIONS[0]!).label(formatCapsuleId(capsule.id));
+  const label =
+    (LAUNCH_CAPTIONS[step] ?? LAUNCH_CAPTIONS[0])?.label(formatCapsuleId(capsule.id)) ?? "";
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-10 z-20 flex flex-col items-center gap-4 px-6">
@@ -25,10 +25,10 @@ export function LaunchCaption({ capsule, onSkip }: { capsule: Capsule; onSkip: (
         aria-live="polite"
         className={cn(
           "animate-in fade-in slide-in-from-bottom-2 font-mono text-xs tracking-[0.35em] uppercase duration-500",
-          cosmic ? "text-diamond" : vip ? "text-gold" : "text-primary",
+          vip ? "text-gold" : "text-primary",
         )}
       >
-        {cosmic ? `LAUNCHING · MOST PREMIUM · ${label}` : label}
+        {label}
       </p>
       <button
         type="button"

@@ -85,6 +85,7 @@ export async function listCapsulesServer() {
     const { data, error } = await db
       .from("capsules")
       .select(cols)
+      .in("tier", ["standard", "vip"])
       .order("id")
       .range(from, from + 999);
     if (error) throw new Error(error.message);

@@ -38,7 +38,6 @@ export function CapsuleCard({
 }) {
   const [copied, setCopied] = useState(false);
   const vip = capsule.tier === "vip";
-  const cosmic = capsule.tier === "cosmic";
   const unlocked = capsule.message != null;
   const lines = useMemo(() => cipherLines(capsule.id), [capsule.id]);
 
@@ -62,11 +61,9 @@ export function CapsuleCard({
         aria-label={`Capsule ${formatCapsuleId(capsule.id)}`}
         className={cn(
           "pointer-events-auto relative flex w-full max-w-3xl animate-in flex-col overflow-hidden rounded-[2rem] border duration-500 fade-in slide-in-from-bottom-8 sm:flex-row sm:rounded-full",
-          cosmic
-            ? "border-diamond/60"
-            : vip
-              ? "border-gold/40 shadow-[0_0_60px_-10px_var(--gold)]"
-              : "border-primary/40 shadow-[0_0_60px_-10px_var(--primary)]",
+          vip
+            ? "border-gold/40 shadow-[0_0_60px_-10px_var(--gold)]"
+            : "border-primary/40 shadow-[0_0_60px_-10px_var(--primary)]",
         )}
       >
         <button
@@ -81,7 +78,7 @@ export function CapsuleCard({
         <div
           className={cn(
             "flex flex-col justify-center gap-3 px-6 py-5 sm:w-[38%] sm:py-8 sm:pr-8 sm:pl-12",
-            cosmic ? "brushed-diamond" : vip ? "brushed-gold" : "brushed-cyan",
+            vip ? "brushed-gold" : "brushed-cyan",
           )}
         >
           <span className="font-mono text-[10px] tracking-[0.3em] text-foreground/70 uppercase">
@@ -110,20 +107,11 @@ export function CapsuleCard({
             <span
               className={cn(
                 "flex h-7 items-center rounded-full px-3 font-mono text-[10px] font-bold tracking-[0.2em]",
-                cosmic
-                  ? "bg-diamond text-diamond-foreground"
-                  : vip
-                    ? "bg-gold text-gold-foreground"
-                    : "bg-primary text-primary-foreground",
+                vip ? "bg-gold text-gold-foreground" : "bg-primary text-primary-foreground",
               )}
             >
-              {cosmic ? "COSMIC DIAMOND · $10" : vip ? "VIP GOLD · $6" : "STANDARD · $3"}
+              {vip ? "VIP GOLD · $6" : "STANDARD · $3"}
             </span>
-            {cosmic && (
-              <span className="flex h-7 items-center rounded-full border border-diamond/50 bg-diamond/15 px-3 font-mono text-[9px] font-bold tracking-[0.14em] text-diamond">
-                LAUNCHING · MOST PREMIUM
-              </span>
-            )}
           </div>
           <p className="font-mono text-[10px] tracking-[0.2em] text-foreground/80 uppercase">
             <span className="text-foreground/60">Sealed on </span>
@@ -140,7 +128,7 @@ export function CapsuleCard({
           <div
             className={cn(
               "absolute inset-0",
-              unlocked ? "bg-success" : cosmic ? "bg-diamond" : vip ? "bg-gold" : "bg-primary",
+              unlocked ? "bg-success" : vip ? "bg-gold" : "bg-primary",
             )}
           />
           <span
@@ -148,11 +136,9 @@ export function CapsuleCard({
               "relative z-10 flex size-11 items-center justify-center rounded-full border-2 bg-background",
               unlocked
                 ? "border-success text-success shadow-[0_0_24px_var(--success)]"
-                : cosmic
-                  ? "border-diamond text-diamond"
-                  : vip
-                    ? "border-gold text-gold shadow-[0_0_24px_var(--gold)]"
-                    : "border-primary text-primary shadow-[0_0_24px_var(--primary)]",
+                : vip
+                  ? "border-gold text-gold shadow-[0_0_24px_var(--gold)]"
+                  : "border-primary text-primary shadow-[0_0_24px_var(--primary)]",
             )}
           >
             {unlocked ? (
@@ -167,21 +153,13 @@ export function CapsuleCard({
         <div
           className={cn(
             "flex flex-1 flex-col gap-3 px-6 py-5 sm:py-7 sm:pr-16 sm:pl-8",
-            cosmic
-              ? "bg-background/85"
-              : vip
-                ? "bg-gold/25 backdrop-blur-xl"
-                : "bg-primary/25 backdrop-blur-xl",
+            vip ? "bg-gold/25 backdrop-blur-xl" : "bg-primary/25 backdrop-blur-xl",
           )}
         >
           <span
             className={cn(
               "w-fit rounded-full border px-2.5 py-0.5 font-mono text-[10px] tracking-[0.2em] uppercase",
-              cosmic
-                ? "border-diamond/40 text-diamond"
-                : vip
-                  ? "border-gold/40 text-gold"
-                  : "border-primary/40 text-primary",
+              vip ? "border-gold/40 text-gold" : "border-primary/40 text-primary",
             )}
           >
             {CATEGORIES[capsule.category].label}
@@ -238,11 +216,7 @@ export function CapsuleCard({
               onClick={share}
               className={cn(
                 "flex h-9 w-fit items-center gap-2 rounded-full px-4 text-xs font-bold transition hover:brightness-110",
-                cosmic
-                  ? "bg-diamond text-diamond-foreground"
-                  : vip
-                    ? "bg-gold text-gold-foreground"
-                    : "bg-primary text-primary-foreground",
+                vip ? "bg-gold text-gold-foreground" : "bg-primary text-primary-foreground",
               )}
             >
               {copied ? (

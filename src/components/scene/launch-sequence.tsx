@@ -2,9 +2,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { capsuleOrbit, type Capsule } from "@/lib/capsules";
-import { COSMIC_EFFECTS } from "@/lib/cosmic-effects";
 import { LAUNCH } from "@/lib/launch";
-import { getAssets, HALF, RADIUS, tierScale } from "./capsule-mesh";
+import { getAssets, HALF, RADIUS, VIP_SCALE } from "./capsule-mesh";
 import { getGlowTexture, getLockTexture, getScrollTexture } from "./textures";
 
 const ANCHOR_DISTANCE = 2.1;
@@ -27,13 +26,13 @@ const span = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
-function makeSpeedLines(count: number) {
+function makeSpeedLines() {
   let seed = 19;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
-  const lines = Array.from({ length: count }, () => {
+  const lines = Array.from({ length: SPEED_LINE_COUNT }, () => {
     const angle = rand() * Math.PI * 2;
     const radius = 0.32 + rand() * 1.25;
     return {
@@ -45,17 +44,17 @@ function makeSpeedLines(count: number) {
     };
   });
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 6), 3));
+  geometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(new Float32Array(SPEED_LINE_COUNT * 6), 3),
+  );
   return { geometry, lines };
 }
 
 export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: () => void }) {
   const { geometry, material } = getAssets();
   const tier = capsule.tier;
-  const cosmic = tier === "cosmic";
-  const glowStrength = cosmic ? COSMIC_EFFECTS.glow : 1;
-  const trailCount = cosmic ? COSMIC_EFFECTS.launchTrail : TRAIL;
-  const accent = tier === "cosmic" ? "#bfe9ff" : tier === "vip" ? "#ffc53d" : "#2ee6ff";
+  const accent = tier === "vip" ? "#ffc53d" : "#2ee6ff";
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const controls = useThree((s) => s.controls) as unknown as { enabled: boolean } | null;
@@ -63,14 +62,8 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
   const glow = getGlowTexture();
   const lock = getLockTexture();
   const scrollTex = getScrollTexture(tier);
-  const flashColor = useMemo(
-    () => new THREE.Color(accent).multiplyScalar(6 * glowStrength),
-    [accent, glowStrength],
-  );
-  const speedLines = useMemo(
-    () => makeSpeedLines(cosmic ? COSMIC_EFFECTS.speedLines : SPEED_LINE_COUNT),
-    [cosmic],
-  );
+  const flashColor = useMemo(() => new THREE.Color(accent).multiplyScalar(6), [accent]);
+  const speedLines = useMemo(makeSpeedLines, []);
 
   const root = useRef<THREE.Group>(null);
   const glassHalf = useRef<THREE.Group>(null);
@@ -90,7 +83,7 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
     done: false,
     launchFrom: new THREE.Vector3(),
     launchScale: 1,
-    trail: Array.from({ length: trailCount }, () => new THREE.Vector3()),
+    trail: Array.from({ length: TRAIL }, () => new THREE.Vector3()),
     trailCount: 0,
     tmp: {
       forward: new THREE.Vector3(),
@@ -121,7 +114,7 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
     const persp = camera as THREE.PerspectiveCamera;
     const visH = 2 * ANCHOR_DISTANCE * Math.tan(THREE.MathUtils.degToRad(persp.fov / 2));
     const visW = visH * (size.width / size.height);
-    return (Math.min(visW * 0.5, visH * 0.42) / CAPSULE_LENGTH) * (cosmic ? 0.8 : 1);
+    return Math.min(visW * 0.5, visH * 0.42) / CAPSULE_LENGTH;
   };
 
   const orbitTarget = (t: number, out: THREE.Vector3) => {
@@ -180,7 +173,11 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
         .addScaledVector(target, e * e);
       g.position.copy(pos);
       g.scale.setScalar(
-        THREE.MathUtils.lerp(s.launchScale, tierScale(tier), easeOut(span(f, 0.45, 1))),
+        THREE.MathUtils.lerp(
+          s.launchScale,
+          tier === "vip" ? VIP_SCALE : 1,
+          easeOut(span(f, 0.45, 1)),
+        ),
       );
       dir.copy(pos).sub(prev);
       if (dir.lengthSq() > 1e-8) forward.copy(dir).normalize();
@@ -213,7 +210,7 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
       const trailFade = 1 - span(t, LAUNCH.arrive, LAUNCH.finish);
       const oldest = s.trail.pop();
       if (oldest) s.trail.unshift(oldest.copy(pos));
-      s.trailCount = Math.min(trailCount, s.trailCount + 1);
+      s.trailCount = Math.min(TRAIL, s.trailCount + 1);
       trailRefs.current.forEach((sprite, i) => {
         if (!sprite) return;
         const visible = i < s.trailCount && trailFade > 0;
@@ -221,10 +218,10 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
         if (!visible) return;
         const pt = s.trail[i];
         if (pt) sprite.position.copy(pt);
-        const k = 1 - i / trailCount;
+        const k = 1 - i / TRAIL;
         const sc = g.scale.x * 0.55 * k * (1 - f * 0.4);
         sprite.scale.set(sc, sc, 1);
-        (sprite.material as THREE.SpriteMaterial).opacity = 0.75 * k * trailFade * glowStrength;
+        (sprite.material as THREE.SpriteMaterial).opacity = 0.75 * k * trailFade;
       });
 
       if (streaks.current && streakMaterial.current) {
@@ -232,7 +229,7 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
         streaks.current.visible = streakFade > 0.01;
         streaks.current.position.copy(camera.position);
         streaks.current.quaternion.copy(camera.quaternion);
-        streakMaterial.current.opacity = streakFade * 0.72 * glowStrength;
+        streakMaterial.current.opacity = streakFade * 0.72;
         const attribute = speedLines.geometry.getAttribute("position") as THREE.BufferAttribute;
         const values = attribute.array as Float32Array;
         speedLines.lines.forEach((line, i) => {
@@ -285,7 +282,7 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
       seamFlash.current.visible = flashOn;
       const sc = 0.4 + easeOut(flash) * 1.6;
       seamFlash.current.scale.set(sc, sc, 1);
-      (seamFlash.current.material as THREE.SpriteMaterial).opacity = (1 - flash) * glowStrength;
+      (seamFlash.current.material as THREE.SpriteMaterial).opacity = 1 - flash;
     }
     if (ring.current)
       ring.current.scale.setScalar(flashOn ? 1 + Math.sin(flash * Math.PI) * 0.5 : 1);
@@ -307,12 +304,11 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
 
     if (shockwave.current) {
       const w = span(t, LAUNCH.ignite, LAUNCH.ignite + 1.3);
-      shockwave.current.visible = tier !== "standard" && t >= LAUNCH.ignite && w < 1;
+      shockwave.current.visible = tier === "vip" && t >= LAUNCH.ignite && w < 1;
       shockwave.current.position.copy(s.launchFrom);
       shockwave.current.quaternion.copy(camera.quaternion);
       shockwave.current.scale.setScalar(0.3 + easeOut(w) * 9);
-      (shockwave.current.material as THREE.MeshBasicMaterial).opacity =
-        0.9 * (1 - w) * glowStrength;
+      (shockwave.current.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - w);
     }
   });
 
@@ -388,13 +384,13 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
         </sprite>
 
         <group ref={flame} position={[0, -HALF - RADIUS, 0]} visible={false}>
-          <pointLight color={accent} intensity={7 * glowStrength} distance={4} decay={2} />
+          <pointLight color={accent} intensity={7} distance={4} decay={2} />
           <mesh position={[0, -0.28, 0]}>
             <coneGeometry args={[0.16, 0.65, 24, 1, true]} />
             <meshBasicMaterial
               color={accent}
               transparent
-              opacity={0.38 * glowStrength}
+              opacity={0.38}
               depthWrite={false}
               blending={THREE.AdditiveBlending}
               side={THREE.DoubleSide}
@@ -405,7 +401,6 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
             <spriteMaterial
               map={glow}
               color="#ffffff"
-              opacity={glowStrength}
               transparent
               depthWrite={false}
               blending={THREE.AdditiveBlending}
@@ -416,7 +411,7 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
               map={glow}
               color={accent}
               transparent
-              opacity={0.95 * glowStrength}
+              opacity={0.95}
               depthWrite={false}
               blending={THREE.AdditiveBlending}
             />
@@ -424,9 +419,9 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
           <sprite position={[0, -0.48, 0]} scale={[0.58, 0.72, 1]}>
             <spriteMaterial
               map={glow}
-              color={tier === "cosmic" ? "#93c5fd" : tier === "vip" ? "#ff8a1f" : "#3b82f6"}
+              color={tier === "vip" ? "#ff8a1f" : "#3b82f6"}
               transparent
-              opacity={0.78 * glowStrength}
+              opacity={0.78}
               depthWrite={false}
               blending={THREE.AdditiveBlending}
             />
@@ -434,7 +429,7 @@ export function LaunchSequence({ capsule, onDone }: { capsule: Capsule; onDone: 
         </group>
       </group>
 
-      {Array.from({ length: trailCount }, (_, i) => (
+      {Array.from({ length: TRAIL }, (_, i) => (
         <sprite
           key={i}
           visible={false}

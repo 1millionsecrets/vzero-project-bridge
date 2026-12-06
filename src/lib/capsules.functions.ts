@@ -36,7 +36,7 @@ function socialField(platform: Platform) {
 export const sealSchema = z
   .object({
     ownerName: z.string().trim().min(1, "Capsule owner name is required").max(OWNER_NAME_MAX),
-    tier: z.enum(["standard", "vip", "cosmic"]),
+    tier: z.enum(["standard", "vip"]),
     category: z.enum(["confession", "prediction", "secret", "letter"]),
     tiktokUrl: socialField("tiktok"),
     instagramUrl: socialField("instagram"),

@@ -3,9 +3,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { Tier } from "@/lib/capsules";
 
-import { COSMIC_EFFECTS } from "@/lib/cosmic-effects";
-
-const COLORS: Record<Tier, string> = { standard: "#2ee6ff", vip: "#ffc53d", cosmic: "#dff6ff" };
+const COLORS: Record<Tier, string> = { standard: "#2ee6ff", vip: "#ffc53d" };
 
 function bracketGeometry() {
   const geometries: THREE.BufferGeometry[] = [];
@@ -41,9 +39,7 @@ export function TargetLock({
   const material = useMemo(
     () =>
       new THREE.MeshBasicMaterial({
-        color: new THREE.Color(COLORS[tier]).multiplyScalar(
-          1.3 * (tier === "cosmic" ? COSMIC_EFFECTS.glow : 1),
-        ),
+        color: new THREE.Color(COLORS[tier]).multiplyScalar(1.3),
         transparent: true,
         opacity: 0,
         side: THREE.DoubleSide,
@@ -74,9 +70,7 @@ export function TargetLock({
 
     lock.current = Math.min(1, lock.current + delta / 0.9);
     const p = 1 - Math.pow(1 - lock.current, 3);
-    const scale =
-      (tier === "cosmic" ? COSMIC_EFFECTS.scale : tier === "vip" ? 1.35 : 1) *
-      THREE.MathUtils.lerp(2.6, 1, p);
+    const scale = (tier === "vip" ? 1.35 : 1) * THREE.MathUtils.lerp(2.6, 1, p);
     group.current.scale.setScalar(scale);
 
     const t = clock.elapsedTime;

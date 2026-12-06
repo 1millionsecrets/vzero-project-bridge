@@ -3,10 +3,10 @@ export const MAX_CAPSULES = 1_000_000;
 export const TEASER_MAX = 60;
 export const OWNER_NAME_MAX = 60;
 
-export type Tier = "standard" | "vip" | "cosmic";
+export type Tier = "standard" | "vip";
 export type Category = "confession" | "prediction" | "secret" | "letter";
 export type Platform = "tiktok" | "instagram" | "facebook";
-export type Filter = "all" | Category | "vip" | "cosmic";
+export type Filter = "all" | Category | "vip";
 
 export type Reaction = "fire" | "shock" | "heart" | "laugh";
 export type ReactionCounts = Record<Reaction, number>;
@@ -68,20 +68,6 @@ export const DEMO_CAPSULES: Capsule[] = [
     createdAt: "2026-12-06T00:00:00.000Z",
     reactions: emptyReactions(),
   },
-  {
-    id: -2,
-    ownerName: "Faheem (Founder)",
-    isDemo: true,
-    tier: "cosmic",
-    category: "secret",
-    tiktokUrl: null,
-    instagramUrl: null,
-    facebookUrl: null,
-    teaser: "An example Cosmic Diamond secret waiting for 2035",
-    message: null,
-    createdAt: "2026-12-06T00:00:00.000Z",
-    reactions: emptyReactions(),
-  },
 ];
 
 export const NO_REFUND_POLICY =
@@ -112,7 +98,6 @@ export const TIERS: Record<
 > = {
   standard: { label: "Standard Cyan", price: 3, maxChars: 300, words: 50 },
   vip: { label: "VIP Gold", price: 6, maxChars: 1200, words: 200 },
-  cosmic: { label: "COSMIC DIAMOND", price: 10, maxChars: 1600, words: 260 },
 };
 
 export const CATEGORIES: Record<Category, { label: string; plural: string }> = {
@@ -129,7 +114,6 @@ export const FILTERS: { value: Filter; label: string }[] = [
   { value: "secret", label: "Secrets" },
   { value: "letter", label: "Letters" },
   { value: "vip", label: "VIP Gold ($6)" },
-  { value: "cosmic", label: "COSMIC DIAMOND ($10)" },
 ];
 
 export const SOCIAL_URL_MAX = 200;
@@ -215,7 +199,7 @@ export function isVaultUnlocked(now: number = Date.now()) {
 
 export function matchesFilter(capsule: Capsule, filter: Filter) {
   if (filter === "all") return true;
-  if (filter === "vip" || filter === "cosmic") return capsule.tier === filter;
+  if (filter === "vip") return capsule.tier === filter;
   return capsule.category === filter;
 }
 
@@ -250,11 +234,11 @@ export function capsuleOrbit(id: number, tier: Tier) {
   const a = fract(id * 0.6180339887);
   const b = fract(id * 0.7548776662 + 0.31);
   const c = fract(id * 0.569840291 + 0.77);
-  const radius = tier === "cosmic" ? 1.8 + a * 2 : tier === "vip" ? 2.4 + a * 2.2 : 5.6 + a * 9.5;
+  const radius = tier === "vip" ? 2.4 + a * 2.2 : 5.6 + a * 9.5;
   return {
     radius,
     angle: id * 2.39996323,
-    height: tier === "cosmic" ? 2.4 + b * 0.9 : (b - 0.5) * (tier === "vip" ? 0.9 : 1.8),
+    height: (b - 0.5) * (tier === "vip" ? 0.9 : 1.8),
     speed: 0.22 / Math.pow(radius, 0.85),
     phase: c * Math.PI * 2,
     tilt: (c - 0.5) * 0.9,

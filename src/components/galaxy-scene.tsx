@@ -160,7 +160,7 @@ function SceneContents({
       <CameraRig focusId={focusId} registry={registry} disabled={launching != null} />
 
       <EffectComposer multisampling={0}>
-        {launching && launching.tier !== "cosmic" && <LaunchMotionBlur />}
+        {launching && <LaunchMotionBlur />}
         <Bloom
           mipmapBlur
           intensity={1.15}

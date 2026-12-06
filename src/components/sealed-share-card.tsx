@@ -17,7 +17,6 @@ export function SealedShareCard({
   const [copied, setCopied] = useState(false);
   const [url, setUrl] = useState("");
   const vip = capsule.tier === "vip";
-  const cosmic = capsule.tier === "cosmic";
 
   useEffect(() => {
     setUrl(shareUrlFor(capsule.id));
@@ -41,11 +40,7 @@ export function SealedShareCard({
         aria-labelledby="sealed-title"
         className={cn(
           "glass relative flex w-full max-w-md animate-in flex-col items-center gap-5 rounded-3xl p-6 text-center duration-500 fade-in zoom-in-95 sm:p-8",
-          cosmic
-            ? "border-diamond/60 shadow-[0_0_90px_-16px_var(--diamond)]"
-            : vip
-              ? "shadow-[0_0_80px_-20px_var(--gold)]"
-              : "shadow-[0_0_80px_-20px_var(--primary)]",
+          vip ? "shadow-[0_0_80px_-20px_var(--gold)]" : "shadow-[0_0_80px_-20px_var(--primary)]",
         )}
       >
         <button
@@ -59,29 +54,19 @@ export function SealedShareCard({
         <span
           className={cn(
             "flex size-16 items-center justify-center rounded-full border-2",
-            cosmic
-              ? "border-diamond text-diamond shadow-[0_0_42px_var(--diamond)]"
-              : vip
-                ? "border-gold text-gold shadow-[0_0_36px_var(--gold)]"
-                : "border-primary text-primary shadow-[0_0_36px_var(--primary)]",
+            vip
+              ? "border-gold text-gold shadow-[0_0_36px_var(--gold)]"
+              : "border-primary text-primary shadow-[0_0_36px_var(--primary)]",
           )}
         >
           <Lock className="size-7" aria-hidden="true" />
         </span>
         <div className="flex flex-col gap-2">
           <span
-            className={cn(
-              "font-mono text-xs tracking-[0.3em]",
-              cosmic ? "text-diamond" : vip ? "text-gold" : "text-primary",
-            )}
+            className={cn("font-mono text-xs tracking-[0.3em]", vip ? "text-gold" : "text-primary")}
           >
-            {`${formatCapsuleId(capsule.id)} · ${cosmic ? "COSMIC DIAMOND" : vip ? "VIP GOLD" : "STANDARD"}`}
+            {`${formatCapsuleId(capsule.id)} · ${vip ? "VIP GOLD" : "STANDARD"}`}
           </span>
-          {cosmic && (
-            <span className="mx-auto w-fit rounded-full border border-diamond/50 bg-diamond/15 px-3 py-1 font-mono text-[9px] font-bold tracking-[0.2em] text-diamond uppercase">
-              LAUNCHING · MOST PREMIUM
-            </span>
-          )}
           <h2 id="sealed-title" className="font-sans text-3xl font-bold text-foreground">
             Sealed Until 2035!
           </h2>
@@ -99,11 +84,7 @@ export function SealedShareCard({
             onClick={copy}
             className={cn(
               "flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition hover:brightness-110",
-              cosmic
-                ? "bg-diamond text-diamond-foreground"
-                : vip
-                  ? "bg-gold text-gold-foreground"
-                  : "bg-primary text-primary-foreground",
+              vip ? "bg-gold text-gold-foreground" : "bg-primary text-primary-foreground",
             )}
           >
             {copied ? (

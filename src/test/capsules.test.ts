@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_CAPSULES, TIERS, capsuleOrbit, capsuleSocials, type Tier } from "@/lib/capsules";
+import { DEMO_CAPSULES, TIERS, capsuleSocials, type Tier } from "@/lib/capsules";
 import { sealSchema } from "@/lib/capsules.functions";
 
 function submission(tier: Tier, message = "This message stays sealed until the vault opens.") {
@@ -16,36 +16,30 @@ function submission(tier: Tier, message = "This message stays sealed until the v
 }
 
 describe("tier pricing and character limits", () => {
-  it("keeps Silver and Gold unchanged and prices COSMIC DIAMOND at $10", () => {
+  it("offers only $3/300 and $6/1200 tiers", () => {
     expect(TIERS.standard).toMatchObject({ price: 3, maxChars: 300 });
     expect(TIERS.vip).toMatchObject({ price: 6, maxChars: 1200 });
-    expect(TIERS.cosmic).toMatchObject({
-      label: "COSMIC DIAMOND",
-      price: 10,
-      maxChars: 1600,
-    });
+    expect(Object.keys(TIERS)).toEqual(["standard", "vip"]);
   });
 
-  it.each(["standard", "vip", "cosmic"] as Tier[])(
-    "%s accepts its exact character limit",
-    (tier) => {
-      expect(sealSchema.safeParse(submission(tier, "x".repeat(TIERS[tier].maxChars))).success).toBe(
-        true,
-      );
-    },
-  );
+  it.each(["standard", "vip"] as Tier[])("%s accepts its exact character limit", (tier) => {
+    expect(sealSchema.safeParse(submission(tier, "x".repeat(TIERS[tier].maxChars))).success).toBe(
+      true,
+    );
+  });
 
-  it.each(["standard", "vip", "cosmic"] as Tier[])(
-    "%s rejects one character over its limit",
-    (tier) => {
-      expect(
-        sealSchema.safeParse(submission(tier, "x".repeat(TIERS[tier].maxChars + 1))).success,
-      ).toBe(false);
-    },
-  );
+  it.each(["standard", "vip"] as Tier[])("%s rejects one character over its limit", (tier) => {
+    expect(
+      sealSchema.safeParse(submission(tier, "x".repeat(TIERS[tier].maxChars + 1))).success,
+    ).toBe(false);
+  });
 });
 
 describe("capsule submission rules", () => {
+  it("rejects the removed $10 tier", () => {
+    expect(sealSchema.safeParse({ ...submission("standard"), tier: "cosmic" }).success).toBe(false);
+  });
+
   it("accepts a valid capsule without a no-refund agreement field", () => {
     expect(sealSchema.safeParse(submission("standard")).success).toBe(true);
   });
@@ -58,7 +52,7 @@ describe("capsule submission rules", () => {
 });
 
 describe("optional social links", () => {
-  it.each(["standard", "vip", "cosmic"] as Tier[])("%s accepts all three links empty", (tier) => {
+  it.each(["standard", "vip"] as Tier[])("%s accepts all three links empty", (tier) => {
     const result = sealSchema.safeParse(submission(tier));
     expect(result.success).toBe(true);
     if (result.success) {
@@ -70,7 +64,7 @@ describe("optional social links", () => {
 
   it("accepts and normalizes Instagram, TikTok, and Facebook together", () => {
     const result = sealSchema.safeParse({
-      ...submission("cosmic"),
+      ...submission("vip"),
       instagramUrl: "instagram.com/faheem",
       tiktokUrl: "https://www.tiktok.com/@faheem",
       facebookUrl: "facebook.com/faheem",
@@ -91,7 +85,8 @@ describe("optional social links", () => {
   });
 
   it("returns no icons for empty links and all three icons when supplied", () => {
-    const demo = DEMO_CAPSULES[0]!;
+    const demo = DEMO_CAPSULES[0];
+    if (!demo) throw new Error("Standard demo missing");
     expect(capsuleSocials(demo)).toEqual([]);
     expect(
       capsuleSocials({
@@ -105,16 +100,9 @@ describe("optional social links", () => {
 });
 
 describe("founder demo capsules", () => {
-  it("has Standard, Gold, and COSMIC DIAMOND demos owned by Faheem (Founder)", () => {
-    expect(DEMO_CAPSULES.map((capsule) => capsule.tier)).toEqual(["standard", "vip", "cosmic"]);
+  it("keeps only Standard and Gold founder demos", () => {
+    expect(DEMO_CAPSULES.map((capsule) => capsule.tier)).toEqual(["standard", "vip"]);
     expect(DEMO_CAPSULES.every((capsule) => capsule.ownerName === "Faheem (Founder)")).toBe(true);
     expect(DEMO_CAPSULES[1]?.teaser).toBe("An example VIP secret waiting for 2035");
-    expect(DEMO_CAPSULES[2]?.teaser).toBe("An example Cosmic Diamond secret waiting for 2035");
-  });
-
-  it("places COSMIC DIAMOND higher than Gold and Standard", () => {
-    const cosmic = capsuleOrbit(12, "cosmic");
-    expect(cosmic.height).toBeGreaterThan(capsuleOrbit(12, "vip").height);
-    expect(cosmic.height).toBeGreaterThan(capsuleOrbit(12, "standard").height);
   });
 });

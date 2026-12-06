@@ -20,3 +20,8 @@
 
 - [x] Reduce only COSMIC DIAMOND glow and particle budgets by 60%, remove costly refraction/blur/shadows, and slightly reduce its size.
 - [x] Check mobile orbit, focus, and launch rendering; remove verification capsules and restore numbering; preserve Standard, Gold, and galaxy effects.
+
+# Remove COSMIC DIAMOND
+
+- [x] Remove the $10 tier, creation option, demo, visual effects, and character limit everywhere; preserve both existing tiers and optional socials.
+- [x] Verify two-tier rules and mobile galaxy rendering.
