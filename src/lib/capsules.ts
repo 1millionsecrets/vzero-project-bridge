@@ -35,7 +35,7 @@ export interface Capsule {
   reactions?: ReactionCounts
 }
 
-export const NO_REFUND_POLICY = 'All capsule purchases ($3 and $6) are permanent and non-refundable.'
+export const NO_REFUND_POLICY = 'All capsule purchases are final and non-refundable once sealed into orbit'
 
 export function formatSealedDate(iso: string) {
   const date = new Date(iso)

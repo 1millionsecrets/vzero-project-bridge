@@ -30,7 +30,7 @@ function socialField(platform: Platform) {
     });
 }
 
-const sealSchema = z
+export const sealSchema = z
   .object({
     tier: z.enum(["standard", "vip"]),
     category: z.enum(["confession", "prediction", "secret", "letter"]),

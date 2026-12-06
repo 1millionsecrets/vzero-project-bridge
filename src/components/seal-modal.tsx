@@ -57,10 +57,35 @@ export function SealModal({
   const canSubmit = socialsValid && teaser.trim().length > 0 && message.trim().length > 0 && !tooLong && !submitting
 
   useEffect(() => {
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const previous = {
+      bodyOverflow: document.body.style.overflow,
+      bodyPointerEvents: document.body.style.pointerEvents,
+      rootOverflow: document.documentElement.style.overflow,
+      rootPointerEvents: document.documentElement.style.pointerEvents,
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+    }
+
+    document.body.style.overflow = 'hidden'
+    document.body.style.pointerEvents = 'auto'
+    document.documentElement.style.overflow = 'hidden'
+    document.documentElement.style.pointerEvents = 'auto'
     firstField.current?.focus()
+
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+      document.body.style.overflow = previous.bodyOverflow
+      document.body.style.pointerEvents = previous.bodyPointerEvents
+      document.documentElement.style.overflow = previous.rootOverflow
+      document.documentElement.style.pointerEvents = previous.rootPointerEvents
+      window.scrollTo(previous.scrollX, previous.scrollY)
+      if (previouslyFocused?.isConnected) previouslyFocused.focus({ preventScroll: true })
+    }
   }, [onClose])
 
   const submit = async (e: React.FormEvent) => {
@@ -275,6 +300,9 @@ export function SealModal({
             {submitting && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
             {submitting ? 'Launching…' : `Seal & Launch ${TIERS[tier].label} — $${TIERS[tier].price}`}
           </button>
+          <p className="-mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
+            All capsule purchases are final and non-refundable.
+          </p>
         </form>
       </section>
     </div>

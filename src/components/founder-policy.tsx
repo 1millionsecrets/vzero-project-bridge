@@ -1,5 +1,3 @@
-
-
 import { Mail, ShieldAlert, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { NO_REFUND_POLICY } from '@/lib/capsules'
@@ -12,23 +10,25 @@ export const FOUNDER = {
 
 export function FounderPolicyButton() {
   const [open, setOpen] = useState(false)
+  const openButtonRef = useRef<HTMLButtonElement>(null)
+
+  const close = () => {
+    setOpen(false)
+    requestAnimationFrame(() => openButtonRef.current?.focus({ preventScroll: true }))
+  }
+
   return (
     <>
       <button
+        ref={openButtonRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="absolute bottom-3 left-3 z-20 flex h-8 items-center gap-2 rounded-full border border-border bg-background/50 pr-3 pl-1 text-[11px] font-medium text-muted-foreground backdrop-blur transition hover:border-foreground/30 hover:text-foreground"
+        className="glass absolute bottom-3 left-3 z-20 flex h-9 items-center gap-2 rounded-full pr-3 pl-1 text-[11px] font-medium text-muted-foreground transition hover:border-primary/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none"
       >
-        <img
-          src={FOUNDER.photo}
-          alt=""
-          width={24}
-          height={24}
-          className="size-6 rounded-full object-cover object-top"
-        />
-        Founder &amp; Policy
+        <img src={FOUNDER.photo} alt="" width={24} height={24} className="size-7 rounded-full object-cover object-top" />
+        Founder &amp; Contact
       </button>
-      {open && <FounderPolicyModal onClose={() => setOpen(false)} />}
+      {open && <FounderPolicyModal onClose={close} />}
     </>
   )
 }
@@ -51,19 +51,19 @@ function FounderPolicyModal({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${ids}-title`}
-        className="glass relative flex w-full max-w-sm animate-in flex-col items-center gap-5 rounded-3xl p-6 text-center duration-300 fade-in zoom-in-95 sm:p-8"
+        className="glass relative flex max-h-[92dvh] w-full max-w-sm animate-in flex-col items-center gap-5 overflow-y-auto rounded-3xl p-6 text-center duration-300 fade-in zoom-in-95 sm:p-8"
       >
         <button
           ref={closeRef}
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label="Close founder and contact"
           className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-foreground/10 hover:text-foreground"
         >
           <X className="size-4" aria-hidden="true" />
         </button>
 
-        <span className="font-mono text-[10px] tracking-[0.3em] text-primary uppercase">Founder &amp; Policy</span>
+        <span className="font-mono text-[10px] tracking-[0.3em] text-primary uppercase">Founder &amp; Contact</span>
 
         <img
           src={FOUNDER.photo}
@@ -74,6 +74,7 @@ function FounderPolicyModal({ onClose }: { onClose: () => void }) {
         />
 
         <div className="flex flex-col gap-1">
+          <span className="font-mono text-[9px] tracking-[0.25em] text-muted-foreground uppercase">Founder Name</span>
           <h2 id={`${ids}-title`} className="font-sans text-2xl font-bold text-foreground">
             {FOUNDER.name}
           </h2>
@@ -82,7 +83,7 @@ function FounderPolicyModal({ onClose }: { onClose: () => void }) {
 
         <a
           href={`mailto:${FOUNDER.email}`}
-          className="flex h-10 items-center gap-2 rounded-full border border-border bg-background/50 px-4 text-sm font-medium text-foreground transition hover:border-primary/60"
+          className="flex h-10 items-center gap-2 rounded-full border border-border bg-background/50 px-4 text-sm font-medium text-foreground transition hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none"
         >
           <Mail className="size-4 text-primary" aria-hidden="true" />
           {FOUNDER.email}
@@ -91,7 +92,7 @@ function FounderPolicyModal({ onClose }: { onClose: () => void }) {
         <div className="flex w-full items-start gap-3 rounded-2xl border border-gold/40 bg-gold/10 p-4 text-left">
           <ShieldAlert className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden="true" />
           <div className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] font-bold tracking-[0.25em] text-gold uppercase">Refund policy</span>
+            <span className="font-mono text-[10px] font-bold tracking-[0.25em] text-gold uppercase">No-Refund Policy</span>
             <p className="text-sm leading-relaxed text-foreground">{NO_REFUND_POLICY}</p>
           </div>
         </div>

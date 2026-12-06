@@ -1,12 +1,12 @@
-
-
 import { ClientOnly } from '@tanstack/react-router'
 import { lazy, Suspense } from 'react'
 import { listCapsules } from '@/lib/capsules.functions'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import useSWR from 'swr'
+import { Eye } from 'lucide-react'
 import { findCapsule, matchesFilter, type Capsule, type CapsulesResponse, type Filter, type Tier } from '@/lib/capsules'
 import { CapsuleCard } from './capsule-card'
+import { FounderPolicyButton } from './founder-policy'
 import { LaunchCaption } from './launch-caption'
 import { SealModal } from './seal-modal'
 import { SealedShareCard } from './sealed-share-card'
@@ -15,9 +15,9 @@ import { WelcomeOverlay } from './welcome-overlay'
 
 const GalaxySceneLazy = lazy(() => import('./galaxy-scene'))
 const sceneFallback = (
-    <div className="flex size-full items-center justify-center">
-      <span className="font-mono text-xs tracking-[0.3em] text-muted-foreground uppercase">Calibrating orbit…</span>
-    </div>
+  <div className="flex size-full items-center justify-center">
+    <span className="font-mono text-xs tracking-[0.3em] text-muted-foreground uppercase">Calibrating orbit…</span>
+  </div>
 )
 function GalaxyScene(props: React.ComponentProps<typeof GalaxySceneLazy>) {
   return (
@@ -45,6 +45,7 @@ export function SecretsApp({ initialSecretId }: { initialSecretId: number | null
   const [sealed, setSealed] = useState<Capsule | null>(null)
   const [launching, setLaunching] = useState<Capsule | null>(null)
   const [newIds, setNewIds] = useState<Set<number>>(() => new Set())
+  const [menusHidden, setMenusHidden] = useState(false)
   const deepLinkHandled = useRef(false)
 
   useEffect(() => {
@@ -70,6 +71,12 @@ export function SecretsApp({ initialSecretId }: { initialSecretId: number | null
   const closeModal = useCallback(() => setModalOpen(false), [])
   const closeCard = useCallback(() => setFocusId(null), [])
   const closeSealed = useCallback(() => setSealed(null), [])
+  const hideMenus = useCallback(() => {
+    setWelcomeOpen(false)
+    setFocusId(null)
+    setMenusHidden(true)
+  }, [])
+  const showMenus = useCallback(() => setMenusHidden(false), [])
 
   const select = useCallback((id: number) => {
     setWelcomeOpen(false)
@@ -130,7 +137,11 @@ export function SecretsApp({ initialSecretId }: { initialSecretId: number | null
     <main className="relative h-dvh w-full overflow-hidden bg-background">
       <h1 className="sr-only">1MILLIONSECRETS — a vault of secrets orbiting until January 1, 2035</h1>
       <div className="absolute inset-0">
-        <GalaxyScene capsules={visible} focusId={focusId} newIds={newIds} nextNumber={nextNumber}
+        <GalaxyScene
+          capsules={visible}
+          focusId={focusId}
+          newIds={newIds}
+          nextNumber={nextNumber}
           onSelect={select}
           launching={launching}
           onLaunchDone={finishLaunch}
@@ -139,13 +150,36 @@ export function SecretsApp({ initialSecretId }: { initialSecretId: number | null
 
       {launching && <LaunchCaption key={launching.id} capsule={launching} onSkip={finishLaunch} />}
 
-      <TopHud total={total} filter={filter} onFilterChange={setFilter} onSeal={openModal} onSearch={search} onRandomWarp={randomWarp} />
+      {!menusHidden && (
+        <TopHud
+          total={total}
+          filter={filter}
+          onFilterChange={setFilter}
+          onSeal={openModal}
+          onSearch={search}
+          onRandomWarp={randomWarp}
+          onHideMenus={hideMenus}
+        />
+      )}
 
-      {welcomeOpen && !focused && !modalOpen && (
+      {welcomeOpen && !focused && !modalOpen && !menusHidden && (
         <WelcomeOverlay nextNumber={nextNumber} onExplore={closeWelcome} onSeal={openModal} />
       )}
 
-      {focused && !modalOpen && !sealed && <CapsuleCard key={focused.id} capsule={focused} onClose={closeCard} onReactionsChange={(id, reactions) => mutate((cur) => cur && { ...cur, capsules: cur.capsules.map((c) => (c.id === id ? { ...c, reactions } : c)) }, { revalidate: false })} />}
+      {focused && !modalOpen && !sealed && (
+        <CapsuleCard
+          key={focused.id}
+          capsule={focused}
+          onClose={closeCard}
+          onReactionsChange={(id, reactions) =>
+            mutate(
+              (cur) =>
+                cur && { ...cur, capsules: cur.capsules.map((c) => (c.id === id ? { ...c, reactions } : c)) },
+              { revalidate: false },
+            )
+          }
+        />
+      )}
 
       {modalOpen && <SealModal nextNumber={nextNumber} initialTier={modalTier} onClose={closeModal} onSealed={handleSealed} />}
 
@@ -160,7 +194,20 @@ export function SecretsApp({ initialSecretId }: { initialSecretId: number | null
         />
       )}
 
-      {!focused && !welcomeOpen && !modalOpen && !sealed && (
+      {!menusHidden && <FounderPolicyButton />}
+
+      {menusHidden && (
+        <button
+          type="button"
+          onClick={showMenus}
+          className="glass absolute right-3 bottom-3 z-30 flex h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold text-foreground shadow-[0_0_24px_-8px_var(--primary)] transition hover:border-primary/60 hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none"
+        >
+          <Eye className="size-4 text-primary" aria-hidden="true" />
+          Show Menus
+        </button>
+      )}
+
+      {!menusHidden && !focused && !welcomeOpen && !modalOpen && !sealed && (
         <p className="pointer-events-none absolute inset-x-0 bottom-4 z-10 text-center font-mono text-[10px] tracking-[0.25em] text-muted-foreground uppercase">
           Drag to rotate · Pinch or scroll to zoom · Tap a capsule
         </p>
