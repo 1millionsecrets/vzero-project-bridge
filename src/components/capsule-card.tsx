@@ -63,7 +63,7 @@ export function CapsuleCard({
         className={cn(
           "pointer-events-auto relative flex w-full max-w-3xl animate-in flex-col overflow-hidden rounded-[2rem] border duration-500 fade-in slide-in-from-bottom-8 sm:flex-row sm:rounded-full",
           cosmic
-            ? "border-diamond/60 shadow-[0_0_70px_-8px_var(--diamond)]"
+            ? "border-diamond/60"
             : vip
               ? "border-gold/40 shadow-[0_0_60px_-10px_var(--gold)]"
               : "border-primary/40 shadow-[0_0_60px_-10px_var(--primary)]",
@@ -149,7 +149,7 @@ export function CapsuleCard({
               unlocked
                 ? "border-success text-success shadow-[0_0_24px_var(--success)]"
                 : cosmic
-                  ? "border-diamond text-diamond shadow-[0_0_28px_var(--diamond)]"
+                  ? "border-diamond text-diamond"
                   : vip
                     ? "border-gold text-gold shadow-[0_0_24px_var(--gold)]"
                     : "border-primary text-primary shadow-[0_0_24px_var(--primary)]",
@@ -166,8 +166,12 @@ export function CapsuleCard({
 
         <div
           className={cn(
-            "flex flex-1 flex-col gap-3 px-6 py-5 backdrop-blur-xl sm:py-7 sm:pr-16 sm:pl-8",
-            cosmic ? "bg-background/85" : vip ? "bg-gold/25" : "bg-primary/25",
+            "flex flex-1 flex-col gap-3 px-6 py-5 sm:py-7 sm:pr-16 sm:pl-8",
+            cosmic
+              ? "bg-background/85"
+              : vip
+                ? "bg-gold/25 backdrop-blur-xl"
+                : "bg-primary/25 backdrop-blur-xl",
           )}
         >
           <span

@@ -15,3 +15,8 @@
 - [x] Add Gold and COSMIC DIAMOND demos and update all demo owners to Faheem (Founder).
 - [ ] Add website social links to the footer and success card once URLs are supplied.
 - [x] Test all three purchase flows, then remove verification purchases and reset real numbering.
+
+# COSMIC DIAMOND mobile performance
+
+- [x] Reduce only COSMIC DIAMOND glow and particle budgets by 60%, remove costly refraction/blur/shadows, and slightly reduce its size.
+- [x] Check mobile orbit, focus, and simulated launch rendering; preserve Standard, Gold, and galaxy effects.

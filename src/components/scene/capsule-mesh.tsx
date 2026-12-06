@@ -3,6 +3,7 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { capsuleOrbit, capsuleSocials, type Capsule, type Tier } from "@/lib/capsules";
+import { COSMIC_EFFECTS } from "@/lib/cosmic-effects";
 import {
   getBrushedTexture,
   getGlowTexture,
@@ -14,8 +15,8 @@ import {
 export const RADIUS = 0.13;
 export const HALF = 0.2;
 export const VIP_SCALE = 1.35;
-export const COSMIC_SCALE = 3;
-const COSMIC_TRAIL = 12;
+export const COSMIC_SCALE = COSMIC_EFFECTS.scale;
+const COSMIC_TRAIL = COSMIC_EFFECTS.orbitTrail;
 
 export function tierScale(tier: Tier) {
   return tier === "cosmic" ? COSMIC_SCALE : tier === "vip" ? VIP_SCALE : 1;
@@ -67,15 +68,15 @@ function createAssets() {
   const crystal = new THREE.MeshPhysicalMaterial({
     color: "#dff6ff",
     emissive: "#7fbff2",
-    emissiveIntensity: 0.62,
+    emissiveIntensity: 0.62 * COSMIC_EFFECTS.glow,
     metalness: 0.08,
     roughness: 0.045,
-    transmission: 0.42,
+    transmission: 0,
     thickness: 0.7,
     ior: 2.1,
     clearcoat: 1,
     clearcoatRoughness: 0.025,
-    iridescence: 0.75,
+    iridescence: 0,
     iridescenceIOR: 1.8,
     transparent: true,
     opacity: 0.94,
@@ -108,14 +109,14 @@ function createAssets() {
         cosmic: new THREE.MeshPhysicalMaterial({
           color: "#eafaff",
           emissive: "#a5d8ff",
-          emissiveIntensity: 0.85,
+          emissiveIntensity: 0.85 * COSMIC_EFFECTS.glow,
           roughness: 0.025,
           metalness: 0,
-          transmission: 0.7,
+          transmission: 0,
           thickness: 0.9,
           ior: 2.2,
           clearcoat: 1,
-          iridescence: 0.9,
+          iridescence: 0,
           iridescenceIOR: 1.9,
           transparent: true,
           opacity: 0.78,
@@ -125,12 +126,12 @@ function createAssets() {
       inner: {
         standard: glowCore(cyan, 1.6),
         vip: glowCore(gold, 3.2),
-        cosmic: glowCore(diamond, 4.5),
+        cosmic: glowCore(diamond, 4.5 * COSMIC_EFFECTS.glow),
       },
       ring: {
         standard: glowCore(cyan, 3.2),
         vip: glowCore(gold, 7),
-        cosmic: glowCore(diamondGlow, 8),
+        cosmic: glowCore(diamondGlow, 8 * COSMIC_EFFECTS.glow),
       },
       seal: {
         standard: new THREE.MeshStandardMaterial({
@@ -148,7 +149,7 @@ function createAssets() {
         cosmic: new THREE.MeshPhysicalMaterial({
           color: "#c8ecff",
           emissive: "#77b9e8",
-          emissiveIntensity: 0.7,
+          emissiveIntensity: 0.7 * COSMIC_EFFECTS.glow,
           metalness: 0.25,
           roughness: 0.08,
           clearcoat: 1,
@@ -226,7 +227,7 @@ export function CapsuleMesh({
         const k = 1 - i / COSMIC_TRAIL;
         sprite.position.set(Math.sin(angle) * offset, -i * 0.008, -Math.cos(angle) * offset);
         sprite.scale.set(0.24 * k, 0.24 * k, 1);
-        (sprite.material as THREE.SpriteMaterial).opacity = 0.68 * k;
+        (sprite.material as THREE.SpriteMaterial).opacity = 0.68 * k * COSMIC_EFFECTS.glow;
       });
     }
 
@@ -236,7 +237,8 @@ export function CapsuleMesh({
       const s = THREE.MathUtils.damp(halo.current.scale.x, target, 6, delta);
       halo.current.scale.set(s, s, 1);
       const haloMaterial = halo.current.material;
-      const baseOpacity = tier === "cosmic" ? 0.45 : tier === "vip" ? 0.7 : 0.3;
+      const baseOpacity =
+        tier === "cosmic" ? 0.45 * COSMIC_EFFECTS.glow : tier === "vip" ? 0.7 : 0.3;
       haloMaterial.opacity = THREE.MathUtils.damp(
         haloMaterial.opacity,
         isFocused ? Math.min(baseOpacity * 2, 0.95) : baseOpacity,
@@ -247,7 +249,7 @@ export function CapsuleMesh({
     if (light.current) {
       light.current.intensity = THREE.MathUtils.damp(
         light.current.intensity,
-        isFocused ? (tier === "cosmic" ? 2.2 : 1.5) : 0,
+        isFocused ? (tier === "cosmic" ? 2.2 * COSMIC_EFFECTS.glow : 1.5) : 0,
         6,
         delta,
       );
@@ -305,11 +307,11 @@ export function CapsuleMesh({
       {tier === "cosmic" && (
         <>
           <Sparkles
-            count={48}
+            count={COSMIC_EFFECTS.sparkles}
             scale={[0.55, 0.85, 0.55]}
             size={4}
             speed={0.45}
-            opacity={0.9}
+            opacity={0.9 * COSMIC_EFFECTS.glow}
             color="#e8f8ff"
           />
           {premiumTexture && (
